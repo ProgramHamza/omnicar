@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.stackdump
+docs/.edge_tmp/
+docs/source/navod_auto.html
+ucitel/

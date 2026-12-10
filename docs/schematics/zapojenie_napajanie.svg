@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 430" width="660"><style>text{font-family:Cambria,Georgia,serif;font-size:12px}.m{font-family:Consolas,monospace;font-size:11px}</style><rect width="100%" height="100%" fill="#fff"/>
+<defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#333"/></marker></defs>
+<!-- zdroj -->
+<rect x="10" y="20" width="130" height="60" rx="5" fill="#fff" stroke="#333"/>
+<text x="75" y="45" text-anchor="middle" font-weight="bold">Zdroj</text><text x="75" y="64" text-anchor="middle">8 V, limit 3 A</text>
+<!-- L298N -->
+<rect x="250" y="10" width="150" height="70" rx="5" fill="#fff" stroke="#333"/>
+<text x="325" y="35" text-anchor="middle" font-weight="bold">L298N predný</text><text x="325" y="55" text-anchor="middle" class="m">VS  GND  IN1-4</text>
+<rect x="250" y="100" width="150" height="70" rx="5" fill="#fff" stroke="#333"/>
+<text x="325" y="125" text-anchor="middle" font-weight="bold">L298N zadný</text><text x="325" y="145" text-anchor="middle" class="m">VS  GND  IN1-4</text>
+<rect x="470" y="10" width="110" height="70" rx="5" fill="#fff" stroke="#333"/><text x="525" y="40" text-anchor="middle">motory</text><text x="525" y="60" text-anchor="middle">FL, FR</text>
+<rect x="470" y="100" width="110" height="70" rx="5" fill="#fff" stroke="#333"/><text x="525" y="130" text-anchor="middle">motory</text><text x="525" y="150" text-anchor="middle">RL, RR</text>
+<line x1="400" y1="45" x2="470" y2="45" stroke="#333" stroke-width="2"/><line x1="400" y1="135" x2="470" y2="135" stroke="#333" stroke-width="2"/>
+<!-- plus vedenie -->
+<path d="M140,40 H200 V30 H250" fill="none" stroke="#c62828" stroke-width="3" marker-end="url(#ar)"/>
+<path d="M200,40 V120 H250" fill="none" stroke="#c62828" stroke-width="3" marker-end="url(#ar)"/>
+<path d="M200,120 V250 H250" fill="none" stroke="#c62828" stroke-width="3" marker-end="url(#ar)"/>
+<text x="150" y="33" fill="#c62828">+8 V</text>
+<!-- step down -->
+<rect x="250" y="225" width="150" height="55" rx="5" fill="#fff" stroke="#333"/>
+<text x="325" y="248" text-anchor="middle" font-weight="bold">Mini-360</text><text x="325" y="267" text-anchor="middle">8 V → 5,0 V</text>
+<path d="M400,252 H440 V330" fill="none" stroke="#ef6c00" stroke-width="3"/>
+<text x="446" y="275" fill="#ef6c00">+5 V vetva</text>
+<!-- 5V rail -->
+<line x1="300" y1="330" x2="690" y2="330" stroke="#ef6c00" stroke-width="3"/>
+<rect x="250" y="355" width="120" height="60" rx="5" fill="#fff" stroke="#333"/><text x="310" y="380" text-anchor="middle" font-weight="bold">ESP32</text><text x="310" y="400" text-anchor="middle" class="m">VIN  GND</text>
+<rect x="400" y="355" width="120" height="60" rx="5" fill="#fff" stroke="#333"/><text x="460" y="380" text-anchor="middle">2 × SG90</text><text x="460" y="400" text-anchor="middle">+ 470 µF</text>
+<rect x="550" y="355" width="130" height="60" rx="5" fill="#fff" stroke="#333"/><text x="615" y="380" text-anchor="middle">2 × HY-SRF05</text><text x="615" y="400" text-anchor="middle">ECHO cez delič</text>
+<line x1="310" y1="330" x2="310" y2="355" stroke="#ef6c00" stroke-width="3"/><line x1="460" y1="330" x2="460" y2="355" stroke="#ef6c00" stroke-width="3"/><line x1="615" y1="330" x2="615" y2="355" stroke="#ef6c00" stroke-width="3"/>
+<!-- GND -->
+<path d="M75,80 V425" fill="none" stroke="#111" stroke-width="3" stroke-dasharray="7 4"/>
+<text x="84" y="200">spoločná zem GND</text><text x="84" y="216">(všetky mínusy spolu)</text>
+<!-- signals -->
+<path d="M250,375 H215 V160 H250" fill="none" stroke="#1565c0" stroke-width="2" marker-end="url(#ar)"/>
+<path d="M215,70 H250" fill="none" stroke="#1565c0" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="215" y1="160" x2="215" y2="70" stroke="#1565c0" stroke-width="2"/>
+<text x="150" y="300" fill="#1565c0">8 signálov</text><text x="150" y="316" fill="#1565c0">IN1 až IN4</text>
+</svg>

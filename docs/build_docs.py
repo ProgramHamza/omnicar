@@ -1,0 +1,115 @@
+# build_docs.py - poskladá PDF z HTML zdrojov.
+#   python docs/build_docs.py
+# Verejné poznámky: docs/source -> docs/.  Plány budúcich hodín sú v priečinku ucitel/,
+# ktorý nie je na GitHube (.gitignore); keď ho máš, postaví sa aj on.
+# Návod (navod_auto) si kód berie priamo z esp32/car a pc/car_tools, takže výpisy v PDF
+# sú vždy presne to, čo je v repozitári. Obrázok pohybov kolies počíta mecanum.mix().
+# Tlačí Microsoft Edge bez okna (Windows). Inde stačí otvoriť HTML v Chrome a Tlačiť do PDF.
+import html
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+DOCS = Path(__file__).resolve().parent
+ROOT = DOCS.parent
+PRIVATE = ROOT / "ucitel"
+CODE_DIRS = [ROOT / "esp32" / "car", ROOT / "pc" / "car_tools"]
+EDGE = Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe")
+
+PDFS = [  # (priečinok, zdroj, výsledné PDF)
+    (DOCS, "poznamky_8.html", "08_sonar_a_stepper.pdf"),
+    (PRIVATE, "plan_9_10.html", "09_10_plan_hodin_povodny.pdf"),
+    (PRIVATE, "plan_9_novy.html", "09_hodina_plan.pdf"),
+    (PRIVATE, "navod_auto.src.html", "09_13_auto_mecanum_navod.pdf"),
+]
+
+sys.path.insert(0, str(CODE_DIRS[0]))
+from mecanum import mix  # noqa: E402
+
+COMMENT = re.compile(r"(#.*)$")
+
+
+def find_code(name: str) -> Path:
+    for folder in CODE_DIRS:
+        if (folder / name).exists():
+            return folder / name
+    raise FileNotFoundError(name)
+
+
+def code_block(name: str) -> str:
+    path = find_code(name)
+    lines = []
+    for line in path.read_text("utf-8").rstrip().splitlines():
+        esc = html.escape(line)
+        if name.endswith(".py") and "#" in line and '"#' not in line:
+            esc = COMMENT.sub(r'<span class="cmt">\1</span>', esc)
+        lines.append(esc)
+    shown = path.relative_to(ROOT).as_posix()
+    return f'<div class="file">{shown}</div><pre class="listing">' + "\n".join(lines) + "</pre>"
+
+
+def wheel_arrow(cx: float, cy: float, v: float) -> str:
+    out = f'<rect x="{cx-9}" y="{cy-16}" width="18" height="32" rx="3" fill="#ddd" stroke="#333"/>'
+    if abs(v) < 0.01:
+        return out + f'<circle cx="{cx}" cy="{cy}" r="3.5" fill="#333"/>'
+    tip = cy - 26 * abs(v) if v > 0 else cy + 26 * abs(v)
+    color = "#2e7d32" if v > 0 else "#c62828"
+    head = 6 if v > 0 else -6
+    return out + (f'<line x1="{cx}" y1="{cy}" x2="{cx}" y2="{tip}" stroke="{color}" stroke-width="3.5"/>'
+                  f'<path d="M{cx-6},{tip+head} L{cx},{tip} L{cx+6},{tip+head}" fill="none" '
+                  f'stroke="{color}" stroke-width="3.5"/>')
+
+
+def moves_figure() -> str:
+    moves = [("dopredu", (1, 0, 0), "↑"), ("dozadu", (-1, 0, 0), "↓"),
+             ("doľava bokom", (0, 1, 0), "←"), ("doprava bokom", (0, -1, 0), "→"),
+             ("šikmo vpred vľavo", (1, 1, 0), "↖"), ("otočka doľava", (0, 0, 1), "⟲")]
+    cells = []
+    for i, (title, args, sym) in enumerate(moves):
+        ox, oy = (i % 3) * 210, (i // 3) * 175
+        fl, fr, rl, rr = mix(*args)
+        cells.append(
+            f'<text x="{ox+105}" y="{oy+22}" text-anchor="middle" font-weight="bold">{title}</text>'
+            f'<rect x="{ox+65}" y="{oy+40}" width="80" height="100" rx="6" fill="none" stroke="#333"/>'
+            f'<text x="{ox+105}" y="{oy+98}" text-anchor="middle" font-size="30">{sym}</text>'
+            + wheel_arrow(ox + 50, oy + 62, fl) + wheel_arrow(ox + 160, oy + 62, fr)
+            + wheel_arrow(ox + 50, oy + 118, rl) + wheel_arrow(ox + 160, oy + 118, rr)
+            + f'<text class="m" x="{ox+105}" y="{oy+165}" text-anchor="middle">'
+              f'FL {fl:+.0f}  FR {fr:+.0f}  RL {rl:+.0f}  RR {rr:+.0f}</text>')
+    return ('<div class="fig"><svg viewBox="0 0 630 350" width="600">' + "".join(cells) + "</svg>"
+            '<div class="cap">Čo robí každé koleso. Zelená šípka = točí sa dopredu, červená = dozadu, '
+            'bodka = stojí. Čísla vyrátal priamo náš kód mix().</div></div>')
+
+
+def render(src: Path) -> Path:
+    """Vráti HTML pripravené na tlač (pre návod doplní kód a obrázok)."""
+    if not src.name.endswith(".src.html"):
+        return src
+    text = src.read_text("utf-8")
+    text = re.sub(r"<!--CODE:([\w.]+)-->", lambda m: code_block(m.group(1)), text)
+    text = text.replace("<!--MOVES-->", moves_figure())
+    out = src.with_name(src.name.replace(".src.html", ".html"))
+    out.write_text(text, "utf-8")
+    return out
+
+
+def print_pdf(page: Path, pdf: Path) -> None:
+    profile = DOCS / ".edge_tmp"
+    try:
+        subprocess.run([str(EDGE), "--headless", "--disable-gpu", f"--user-data-dir={profile}",
+                        "--no-pdf-header-footer", f"--print-to-pdf={pdf}", page.as_uri()],
+                       check=True, timeout=120, capture_output=True)
+    finally:
+        shutil.rmtree(profile, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    for folder, src_name, pdf_name in PDFS:
+        src = folder / "source" / src_name
+        if not src.exists():
+            print("preskakujem (nie je tu):", src.relative_to(ROOT))
+            continue
+        print_pdf(render(src), folder / pdf_name)
+        print("hotovo:", (folder / pdf_name).relative_to(ROOT))

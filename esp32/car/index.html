@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<!-- index.html - ovládač v telefóne. ESP32 ho pošle, keď otvoríš http://192.168.4.1
+     Ľavý joystick = jazda (aj bokom a šikmo), pravý = otáčanie, posuvník = rýchlosť.
+     Toto je základ, ktorý budeme ďalej "vibekódovať" (farby, tlačidlá, radar...). -->
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>OmniCar</title>
+<style>
+  body { margin: 0; height: 100vh; background: #15181c; color: #eee; font-family: sans-serif;
+         display: flex; flex-direction: column; user-select: none; touch-action: none; }
+  header { display: flex; justify-content: space-between; padding: 10px 16px; font-size: 18px; }
+  .pads { flex: 1; display: flex; justify-content: space-around; align-items: center; }
+  .pad { width: 42vmin; height: 42vmin; border-radius: 50%; background: #23272e; position: relative; }
+  .knob { width: 40%; height: 40%; border-radius: 50%; background: #e0559b; position: absolute;
+          left: 30%; top: 30%; }
+  .speed { padding: 10px 16px 20px; }
+  input[type=range] { width: 100%; }
+  .near { color: #ff6060; font-weight: bold; }
+</style>
+</head>
+<body>
+<header>
+  <span>Vpredu: <b id="front">-</b> cm</span>
+  <span>Vzadu: <b id="rear">-</b> cm</span>
+</header>
+<div class="pads">
+  <div class="pad" id="move"><div class="knob"></div></div>
+  <div class="pad" id="turn"><div class="knob"></div></div>
+</div>
+<div class="speed">Rýchlosť <input type="range" id="speed" min="20" max="100" value="60"></div>
+
+<script>
+// Stav ovládača: čísla -1..+1, presne to, čo chce mecanum.drive()
+const cmd = { x: 0, y: 0, r: 0 };
+
+// Joystick: kde je prst vzhľadom na stred kruhu -> čísla -1..+1
+function joystick(id, onMove) {
+  const pad = document.getElementById(id), knob = pad.querySelector(".knob");
+  let active = null;
+  function update(e) {
+    const box = pad.getBoundingClientRect(), half = box.width / 2;
+    let dx = (e.clientX - box.left - half) / half;   // -1 vľavo .. +1 vpravo
+    let dy = (e.clientY - box.top - half) / half;    // -1 hore  .. +1 dole
+    const len = Math.hypot(dx, dy);
+    if (len > 1) { dx /= len; dy /= len; }            // prst mimo kruhu = okraj kruhu
+    knob.style.transform = `translate(${dx * half * 0.6}px, ${dy * half * 0.6}px)`;
+    onMove(dx, dy);
+  }
+  pad.addEventListener("pointerdown", e => { active = e.pointerId; pad.setPointerCapture(active); update(e); });
+  pad.addEventListener("pointermove", e => { if (e.pointerId === active) update(e); });
+  const release = e => { if (e.pointerId !== active) return; active = null;
+                         knob.style.transform = ""; onMove(0, 0); };
+  pad.addEventListener("pointerup", release);
+  pad.addEventListener("pointercancel", release);
+}
+
+// Ľavý joystick: hore = dopredu (x), doľava = doľava bokom (y)
+joystick("move", (dx, dy) => { cmd.x = -dy; cmd.y = -dx; });
+// Pravý joystick: len vodorovne, doľava = otáčaj doľava
+joystick("turn", (dx, dy) => { cmd.r = -dx; });
+
+// 10x za sekundu pošli príkaz a ukáž, čo namerali sonary
+async function send() {
+  const s = document.getElementById("speed").value / 100;
+  const url = `/cmd?x=${cmd.x.toFixed(2)}&y=${cmd.y.toFixed(2)}&r=${cmd.r.toFixed(2)}&s=${s}`;
+  try {
+    const d = await (await fetch(url)).json();
+    for (const side of ["front", "rear"]) {
+      const el = document.getElementById(side);
+      el.textContent = d[side] === null ? "-" : Math.round(d[side]);
+      el.className = d[side] !== null && d[side] < 15 ? "near" : "";
+    }
+  } catch (err) { /* jeden stratený príkaz nevadí, ďalší ide o 100 ms */ }
+  setTimeout(send, 100);
+}
+send();
+</script>
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enkóder a regulácia</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: jedna úzka stĺpcová stránka, dve „laboratórne“ panely s plátnom nad ovládaním */
+:root{
+  --bg:#f3f5f4; --panel:#ffffff; --fg:#1b2420; --muted:#5d6b65; --line:#d5ddd9;
+  --a:#1f7a4d; --b:#c2571a; --target:#2a5bd7; --magN:#c9423a; --magS:#3a5fc9; --steel:#9aa6a1;
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121816; --panel:#1a2320; --fg:#e4ece8; --muted:#97a6a0; --line:#2c3833;
+  --a:#4cc28a; --b:#f08a4b; --target:#7aa2ff; --magN:#e0675f; --magS:#6f8fe8; --steel:#5f6d67; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121816; --panel:#1a2320; --fg:#e4ece8; --muted:#97a6a0; --line:#2c3833;
+  --a:#4cc28a; --b:#f08a4b; --target:#7aa2ff; --magN:#e0675f; --magS:#6f8fe8; --steel:#5f6d67; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.55}
+.wrap{max-width:860px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+h1{font-family:var(--display);font-size:clamp(26px,5vw,36px);margin:0;text-wrap:balance}
+h2{font-family:var(--display);font-size:21px;margin:0;text-wrap:balance}
+p{margin:0;max-width:65ch}
+.lead{color:var(--muted)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;display:grid;gap:14px;min-width:0}
+canvas{width:100%;display:block;border-radius:6px;background:var(--bg)}
+.controls{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center}
+.ctl{display:grid;gap:4px;min-width:0;flex:1 1 200px}
+.ctl label{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+input[type=range]{width:100%;accent-color:var(--a)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button{font:600 14px var(--body);padding:8px 14px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
+button[aria-pressed="true"]{background:var(--a);border-color:var(--a);color:var(--panel)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--target);outline-offset:2px}
+.readout{display:flex;flex-wrap:wrap;gap:8px 20px;font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums}
+.readout b{font-weight:600}
+.note{font-size:13px;color:var(--muted)}
+.key{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header style="display:grid;gap:8px">
+    <h1>Enkóder a regulácia motora</h1>
+    <p class="lead">Interaktívna ukážka k hodine 7. Otvor v prehliadači (Chrome, Edge, Firefox). Motor DFRobot FIT0450 má na hriadeli magnetický kotúč a dva Hallove senzory A a B. Podľa ich signálov vieme, ako rýchlo a ktorým smerom sa motor točí.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="h-enc">
+    <h2 id="h-enc">1. Ako enkóder meria</h2>
+    <p class="note">Červené a modré polia sú póly magnetu (N a S). Keď okolo senzora prejde N, jeho výstup je 1, pri S je 0. Senzor B je posunutý, takže jeho signál je oneskorený o štvrť periódy. Kto zmení stav skôr, A alebo B, prezradí smer.</p>
+    <canvas id="enc" height="300" aria-label="Animácia kotúča enkódera a signálov A a B"></canvas>
+    <div class="controls">
+      <div class="ctl"><label for="spd">Rýchlosť a smer motora</label><input id="spd" type="range" min="-100" max="100" value="40"></div>
+      <div class="btns"><button id="rev" type="button">Otoč smer</button><button id="pause" type="button" aria-pressed="false">Pauza</button></div>
+    </div>
+    <div class="readout">
+      <span>smer: <b id="dir">dopredu</b></span>
+      <span>pulzy A: <b id="cnt">0</b></span>
+      <span>nameraná rýchlosť: <b id="rpm">0</b> ot/min</span>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-loop">
+    <h2 id="h-loop">2. Regulácia: porovnaj a uprav</h2>
+    <p class="note">ESP32 (low-level controller) dostane príkaz, ako rýchlo sa má motor točiť. Z enkódera vie, ako rýchlo sa točí naozaj. Keď je pomalší, pridá výkon (väčšia duty PWM), keď je rýchlejší, uberie. Skús motor zaťažiť a sleduj, ako to regulátor dorovná.</p>
+    <canvas id="loop" height="260" aria-label="Graf požadovanej a nameranej rýchlosti a duty"></canvas>
+    <div class="controls">
+      <div class="ctl"><label for="tgt">Požadovaná rýchlosť (ot/min)</label><input id="tgt" type="range" min="0" max="150" value="100"></div>
+      <div class="ctl"><label for="load">Zaťaženie (napr. kopec)</label><input id="load" type="range" min="0" max="100" value="0"></div>
+      <div class="btns"><button id="reg" type="button" aria-pressed="true">Regulácia zapnutá</button></div>
+    </div>
+    <div class="readout">
+      <span><i class="key" style="background:var(--target)"></i>požadovaná: <b id="tv">100</b></span>
+      <span><i class="key" style="background:var(--a)"></i>nameraná: <b id="mv">0</b></span>
+      <span><i class="key" style="background:var(--b)"></i>duty: <b id="dv">0</b> / 1023</span>
+    </div>
+    <p class="note">Keď reguláciu vypneš, duty zostane rovnaká a motor pri zaťažení spomalí. To je rozdiel medzi „pustím 60 %“ a „chcem 100 ot/min“.</p>
+  </section>
+</div>
+
+<script>
+(function(){
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  function fit(c,hh){ const r=c.getBoundingClientRect(), d=devicePixelRatio||1; const h=hh?hh(r.width):+c.getAttribute('height');
+    c.width=Math.round(r.width*d); c.height=Math.round(h*d); c.style.height=h+'px'; const x=c.getContext('2d'); x.setTransform(d,0,0,d,0,0); return {x,w:r.width,h}; }
+
+  // ---------- 1. enkóder ----------
+  const enc=document.getElementById('enc'), spd=document.getElementById('spd');
+  const encH=w=>w<560?400:300; let E=fit(enc,encH), angle=0, paused=false, count=0, lastA=1, hist=[], cntWin=[], dirTxt='';
+  const POLES=8, SENSOR_A=-Math.PI/2, SENSOR_B=SENSOR_A+Math.PI/(POLES)/1; // B posunutý o polovicu pólu = štvrť periódy
+  function poleAt(theta){ let t=((theta-angle)%(2*Math.PI)+2*Math.PI)%(2*Math.PI); return Math.floor(t/(2*Math.PI/POLES))%2===0?1:0; }
+  document.getElementById('rev').onclick=()=>{spd.value=-spd.value};
+  const pb=document.getElementById('pause'); pb.onclick=()=>{paused=!paused;pb.setAttribute('aria-pressed',paused);pb.textContent=paused?'Pokračuj':'Pauza'};
+
+  function drawEnc(){
+    const {x,w,h}=E; x.clearRect(0,0,w,h);
+    const narrow=w<560, R=narrow?78:96, cx=narrow?w/2:R+40, cy=narrow?R+26:h/2;
+    // kotúč
+    for(let i=0;i<POLES;i++){ const a0=angle+i*2*Math.PI/POLES, a1=a0+2*Math.PI/POLES;
+      x.beginPath(); x.moveTo(cx,cy); x.arc(cx,cy,R,a0,a1); x.closePath(); x.fillStyle=i%2===0?css('--magN'):css('--magS'); x.fill(); }
+    x.beginPath(); x.arc(cx,cy,R*0.35,0,7); x.fillStyle=css('--steel'); x.fill();
+    x.beginPath(); x.arc(cx,cy,R*0.1,0,7); x.fillStyle=css('--fg'); x.fill();
+    x.font='600 12px '+css('--mono'); x.textAlign='center'; x.textBaseline='middle';
+    for(let i=0;i<POLES;i++){ const a=angle+(i+.5)*2*Math.PI/POLES; x.fillStyle='#fff'; x.fillText(i%2===0?'N':'S',cx+Math.cos(a)*R*0.7,cy+Math.sin(a)*R*0.7); }
+    // senzory
+    [[SENSOR_A,'A',css('--a')],[SENSOR_B,'B',css('--b')]].forEach(([t,l,c])=>{
+      const sx=cx+Math.cos(t)*(R+16), sy=cy+Math.sin(t)*(R+16);
+      x.fillStyle=c; x.fillRect(sx-11,sy-9,22,18); x.fillStyle=css('--panel'); x.fillText(l,sx,sy); });
+    // signály
+    const gx=narrow?16:cx+R+60, gw=w-gx-16, gy=narrow?cy+R+40:40, rowH=narrow?42:70;
+    [['A',0,css('--a')],['B',1,css('--b')]].forEach(([l,k,c],row)=>{
+      const y0=gy+row*(rowH+18)+rowH;
+      x.strokeStyle=css('--line'); x.lineWidth=1; x.beginPath(); x.moveTo(gx,y0); x.lineTo(gx+gw,y0); x.stroke();
+      x.fillStyle=css('--muted'); x.textAlign='left'; x.fillText(l,gx-14<0?gx:gx-14,y0-rowH/2);
+      x.strokeStyle=c; x.lineWidth=2.5; x.beginPath();
+      const n=hist.length; for(let i=0;i<n;i++){ const px=gx+gw-(n-1-i)*(gw/240), v=hist[i][k], py=y0-v*(rowH-10);
+        if(i===0) x.moveTo(px,py); else { const pv=hist[i-1][k], ppy=y0-pv*(rowH-10); x.lineTo(px,ppy); x.lineTo(px,py);} }
+      x.stroke(); });
+    if(!narrow){ x.fillStyle=css('--muted'); x.textAlign='right'; x.fillText('čas →',w-16,gy+2*(rowH+18)+12); }
+  }
+  let prev=performance.now();
+  function stepEnc(now){
+    const dt=Math.min(0.05,(now-prev)/1000); prev=now;
+    const v=+spd.value;
+    if(!paused){
+      angle+=v/100*(reduce?1.2:3.0)*dt;
+      const A=poleAt(SENSOR_A), B=poleAt(SENSOR_B);
+      if(A===1&&lastA===0){count++; cntWin.push(now);} lastA=A;
+      hist.push([A,B]); if(hist.length>240) hist.shift();
+      cntWin=cntWin.filter(t=>now-t<1000);
+      // „skutočný“ FIT0450: 960 pulzov na otáčku kolesa; tu kotúč: 4 pulzy na otáčku kotúča (8 pólov)
+      const realRpm=Math.round(Math.abs(v)/100*160);
+      document.getElementById('rpm').textContent=realRpm;
+      document.getElementById('dir').textContent=v>0?'dopredu (A pred B)':v<0?'dozadu (B pred A)':'stojí';
+      document.getElementById('cnt').textContent=count;
+    }
+    drawEnc();
+  }
+
+  // ---------- 2. regulácia ----------
+  const loop=document.getElementById('loop'), tgt=document.getElementById('tgt'), load=document.getElementById('load'), reg=document.getElementById('reg');
+  let L=fit(loop), w=0, duty=300, lh=[], regOn=true, acc=0;
+  reg.onclick=()=>{regOn=!regOn; reg.setAttribute('aria-pressed',regOn); reg.textContent=regOn?'Regulácia zapnutá':'Regulácia vypnutá';};
+  function stepLoop(dt){
+    const T=+tgt.value, ld=+load.value/100;
+    if(regOn){ const err=T-w; duty+=err*2.2*dt*10; duty=Math.max(0,Math.min(1023,duty)); }
+    const wInf=Math.max(0, duty/1023*175 - ld*90);
+    w+= (wInf-w)*Math.min(1,dt*3);
+    lh.push([T,w,duty]); if(lh.length>400) lh.shift();
+    document.getElementById('tv').textContent=T;
+    document.getElementById('mv').textContent=Math.round(w);
+    document.getElementById('dv').textContent=Math.round(duty);
+  }
+  function drawLoop(){
+    const {x,w:W,h}=L; x.clearRect(0,0,W,h);
+    const pl=40,pr=12,pt=12,pb=26, gw=W-pl-pr, gh=h-pt-pb;
+    x.font='11px '+css('--mono'); x.fillStyle=css('--muted'); x.strokeStyle=css('--line'); x.lineWidth=1; x.textAlign='right'; x.textBaseline='middle';
+    for(let v=0;v<=150;v+=50){ const y=pt+gh-v/175*gh; x.beginPath(); x.moveTo(pl,y); x.lineTo(W-pr,y); x.stroke(); x.fillText(v,pl-6,y); }
+    x.textAlign='left'; x.fillText('ot/min',pl+4,pt+6);
+    x.textAlign='right'; x.fillText('čas →',W-pr,h-10);
+    const n=lh.length, sx=i=>pl+gw-(n-1-i)*(gw/400);
+    [[0,css('--target'),175,[6,4]],[1,css('--a'),175,[]],[2,css('--b'),1023*175/175*1.0,[2,3]]].forEach(([k,c,max,dash])=>{
+      x.strokeStyle=c; x.lineWidth=k===1?2.6:1.8; x.setLineDash(dash); x.beginPath();
+      for(let i=0;i<n;i++){ const val=k===2?lh[i][2]/1023*175:lh[i][k], y=pt+gh-val/175*gh; i?x.lineTo(sx(i),y):x.moveTo(sx(i),y);} x.stroke(); });
+    x.setLineDash([]);
+  }
+  // predvyplnenie, aby graf nebol prázdny
+  for(let i=0;i<200;i++) stepLoop(0.03);
+
+  let p2=performance.now();
+  function frame(now){
+    stepEnc(now);
+    const dt=Math.min(0.05,(now-p2)/1000); p2=now; stepLoop(dt); drawLoop();
+    requestAnimationFrame(frame);
+  }
+  for(let i=0;i<240;i++){ angle+=0.012; hist.push([poleAt(SENSOR_A),poleAt(SENSOR_B)]); }
+  addEventListener('resize',()=>{E=fit(enc,encH);L=fit(loop)});
+  requestAnimationFrame(frame);
+})();
+</script>
+
+</body>
+</html>

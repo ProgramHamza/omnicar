@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 120" width="520"><style>text{font-family:Cambria,Georgia,serif;font-size:12px}.m{font-family:Consolas,monospace;font-size:11px}</style><rect width="100%" height="100%" fill="#fff"/>
+<text x="0" y="30">25 %</text><path d="M60,40 h20 v-25 h0 M60,40 h0 v-25 h15 v25 h45 v-25 h15 v25 h45 v-25 h15 v25 h45 v-25 h15 v25 h45" fill="none" stroke="#1565c0" stroke-width="2"/>
+<text x="0" y="90">75 %</text><path d="M60,100 v-25 h45 v25 h15 v-25 h45 v25 h15 v-25 h45 v25 h15 v-25 h45 v25 h15" fill="none" stroke="#c62828" stroke-width="2"/>
+<text x="360" y="35">motor ide pomaly</text><text x="360" y="95">motor ide rýchlo</text>
+</svg>

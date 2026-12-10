@@ -1,0 +1,31 @@
+@page { size: A4; margin: 22mm 22mm 24mm 22mm;
+  @bottom-center { content: counter(page); font: 10pt Cambria, Georgia, serif; color: #444; } }
+:root { --blue:#1565c0; --ink:#1b1b1b; }
+* { box-sizing: border-box; }
+body { font: 11pt/1.5 Cambria, "Latin Modern Roman", Georgia, serif; color: var(--ink); margin: 0; }
+h1 { font-size: 21pt; margin: 0 0 2pt; text-align: center; }
+.sub { text-align: center; font-size: 13pt; color: #444; margin-bottom: 14pt; }
+h2 { font-size: 15pt; margin: 20pt 0 6pt; break-after: avoid; }
+h3 { font-size: 12pt; margin: 12pt 0 4pt; break-after: avoid; }
+p { margin: 5pt 0; text-align: justify; hyphens: auto; }
+ul, ol { margin: 4pt 0 4pt 18pt; padding: 0; } li { margin: 2pt 0; }
+code, .mono { font-family: Consolas, "Courier New", monospace; font-size: 9.5pt; }
+/* code listings: plain, only a thin left rule (no filled boxes) */
+pre { font: 9pt/1.35 Consolas, "Courier New", monospace; border-left: 1.5pt solid #888;
+  padding: 2pt 0 2pt 9pt; margin: 6pt 0; white-space: pre-wrap; break-inside: avoid; }
+table { border-collapse: collapse; margin: 8pt auto; font-size: 10.5pt; break-inside: avoid; }
+th, td { padding: 3pt 9pt; text-align: left; vertical-align: top; }
+thead th { border-top: 1.4pt solid #000; border-bottom: .7pt solid #000; }
+tbody tr:last-child td { border-bottom: 1.4pt solid #000; }
+/* "boxes" are just plain text with a bold lead-in: no borders, no backgrounds */
+.box, .box.warn, .box.ok { border: 0; background: none; margin: 7pt 0; }
+.box > .t { background: none; color: inherit; padding: 0; font-weight: bold; font-size: 11pt; }
+.box > .b { padding: 0; }
+.fig { text-align: center; margin: 8pt 0; break-inside: avoid; } .fig svg { max-width: 100%; height: auto; }
+.cap { font-size: 9.5pt; color: #444; text-align: center; margin-top: 2pt; }
+.q { margin: 5pt 0; padding-left: 4pt; } .a { color: #2e7d32; font-weight: bold; }
+.pb { break-before: page; }
+.time { font-weight: bold; color: var(--blue); }
+.prakt { margin: 4pt 0; }
+svg text { font-family: Cambria, Georgia, serif; font-size: 12px; }
+svg .m { font-family: Consolas, monospace; font-size: 11px; }

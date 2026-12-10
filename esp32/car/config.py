@@ -1,0 +1,35 @@
+# config.py - všetky čísla auta na jednom mieste.
+# Keď niečo nesedí (koleso sa točí opačne, auto je pomalé), meníme len tento súbor.
+
+# ---------- MOTORY ----------
+# Na L298N necháme jumpery ENA a ENB nasadené (motor je stále "povolený").
+# Rýchlosť aj smer riadime len cez IN piny: jeden pin dostane PWM, druhý 0.
+# Každý motor = (pin pre IN "dopredu", pin pre IN "dozadu")
+MOTOR_PINS = {
+    "FL": (25, 26),   # predné ľavé   -> predný L298N, IN1 IN2 (OUT1 OUT2)
+    "FR": (27, 13),   # predné pravé  -> predný L298N, IN3 IN4 (OUT3 OUT4)
+    "RL": (32, 33),   # zadné ľavé    -> zadný L298N,  IN1 IN2
+    "RR": (4, 16),    # zadné pravé   -> zadný L298N,  IN3 IN4
+}
+
+# Ak sa koleso pri teste "dopredu" točí dozadu, prepíš jeho hodnotu na True
+# (alebo prehoď jeho dva drôty na L298N, výsledok je rovnaký).
+MOTOR_INVERT = {"FL": False, "FR": False, "RL": False, "RR": False}
+
+MOTOR_PWM_HZ = 1000   # ako rýchlo sa PWM zapína a vypína (1000x za sekundu)
+MIN_DUTY = 0.35       # pod týmto výkonom sa TT motor ani nepohne (doladíme testom)
+
+# ---------- SERVÁ (SG90) ----------
+SERVO_PINS = {"front": 17, "rear": 18}
+SERVO_CENTER = 90     # uhol, pri ktorom sonar pozerá rovno
+
+# ---------- SONARY (HY-SRF05) ----------
+# (TRIG, ECHO). ECHO piny 34 a 35 vedia byť len vstupy, preto sú ideálne na ECHO.
+SONAR_PINS = {"front": (19, 34), "rear": (23, 35)}
+STOP_CM = 15          # bližšie ako toto auto nepustí do prekážky
+
+# ---------- WIFI ----------
+# ESP32 si vytvorí vlastnú WiFi sieť. Telefón sa na ňu pripojí a otvorí 192.168.4.1
+WIFI_NAME = "OmniCar"
+WIFI_PASSWORD = "mecanum123"   # aspoň 8 znakov, pokojne si ho zmeň
+COMMAND_TIMEOUT_MS = 500       # keď pol sekundy nepríde príkaz, auto zastaví
