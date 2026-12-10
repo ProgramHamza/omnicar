@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="sk"><head><meta charset="utf-8"><title>Poznámky z hodiny 9</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.file{font:bold 9.5pt Consolas,monospace;margin:10pt 0 0;color:#1565c0}
+pre.listing{break-inside:auto;font-size:7.8pt}
+.cmt{color:#2e7d32}
+.calc{font-family:Consolas,monospace;font-size:10pt;margin:4pt 0 4pt 14pt;line-height:1.5}
+.small{font-size:9.5pt;color:#444}
+</style></head><body>
+
+<h1>Sonar v kóde, driver L298N a GitHub</h1>
+<div class="sub">Poznámky z hodiny 9</div>
+
+<p>Dnes sme prešli celý kód sonaru riadok po riadku, prečítali datasheet drivera L298N, zopakovali Ohmov zákon, naučili sa, čo je GitHub, a spustili radar na počítači. Na konci je návod, ako dostať MicroPython do nového ESP32, a domáca úloha.</p>
+
+<!-- ======================================================= -->
+<h2>1&nbsp;&nbsp;Sonar: čo sa deje, keď meriame</h2>
+<p>Sonar funguje ako netopier. Vyšle zvuk, ktorý nepočujeme (40 kHz), zvuk sa odrazí od prekážky a vráti sa. Sonar zmeria, <b>ako dlho</b> to trvalo. Z času vypočítame vzdialenosť, lebo vieme, ako rýchlo letí zvuk.</p>
+<div class="fig"><svg viewBox="0 0 620 150" width="580">
+<defs><marker id="a1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1565c0"/></marker>
+<marker id="a2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#2e7d32"/></marker></defs>
+<rect x="10" y="40" width="90" height="60" rx="5" fill="#e3f2fd" stroke="#1565c0"/>
+<circle cx="38" cy="70" r="15" fill="#fff" stroke="#333"/><circle cx="72" cy="70" r="15" fill="#fff" stroke="#333"/>
+<text x="55" y="118" text-anchor="middle">sonar</text>
+<rect x="520" y="20" width="20" height="110" fill="#bbb" stroke="#333"/><text x="530" y="145" text-anchor="middle">stena</text>
+<line x1="100" y1="58" x2="515" y2="58" stroke="#1565c0" stroke-width="2.5" marker-end="url(#a1)"/>
+<text x="300" y="50" text-anchor="middle" fill="#1565c0">zvuk letí tam</text>
+<line x1="515" y1="84" x2="104" y2="84" stroke="#2e7d32" stroke-width="2.5" marker-end="url(#a2)"/>
+<text x="300" y="104" text-anchor="middle" fill="#2e7d32">ozvena letí späť</text>
+</svg></div>
+<div class="calc">vzdialenosť = čas · rýchlosť zvuku / 2<br>
+rýchlosť zvuku = 343 m/s = 0,0343 cm za mikrosekundu<br>
+príklad: ECHO trval 1166 µs → 1166 · 0,0343 / 2 = 20 cm</div>
+<p><b>Prečo delíme dvomi?</b> Zvuk prejde cestu dvakrát: k stene a späť. My chceme len vzdialenosť k stene.</p>
+
+<h3>Dva vodiče, ktorými sa ESP32 so sonarom rozpráva</h3>
+<table><thead><tr><th>pin sonaru</th><th>smer</th><th>čo robí</th></tr></thead><tbody>
+<tr><td>TRIG</td><td>ESP32 → sonar</td><td>impulz dlhý 10 µs povie sonaru „pípni teraz“</td></tr>
+<tr><td>ECHO</td><td>sonar → ESP32</td><td>je zapnutý presne tak dlho, kým sa ozvena nevráti</td></tr>
+<tr><td>VCC, GND</td><td></td><td>napájanie 5 V</td></tr>
+</tbody></table>
+
+<h2>2&nbsp;&nbsp;Kód sonaru riadok po riadku</h2>
+<p>Toto je celý program, ktorý beží v ESP32. Komentáre (zelené, za znakom #) vysvetľujú každý riadok. Pod ním sú vysvetlené najdôležitejšie miesta.</p>
+<!--CODE:esp32/sonar_radar/main.py-->
+
+<h3>Prečo to funguje: hlavné myšlienky</h3>
+<p><b>Nastavenia hore.</b> Všetky čísla, ktoré by sme mohli chcieť zmeniť (piny, krok, čakanie), sú na začiatku ako premenné s veľkými písmenami. Keď zapojíš sonar na iný pin, meníš jeden riadok, nie hľadáš po celom programe.</p>
+<p><b>Servo a PWM.</b> Servo nepočúva „napätie“, ale <b>dĺžku impulzu</b>. Každých 20 ms dostane impulz a podľa jeho dĺžky sa natočí. Funkcia <span class="mono">set_angle</span> prepočíta uhol na duty po priamke: 0° je 26, 180° je 128, a čokoľvek medzi tým leží na priamke medzi nimi.</p>
+<div class="calc">duty = 26 + (128 − 26) · uhol / 180<br>uhol 90° → 26 + 102 · 0,5 = 77</div>
+<p><b>Meranie v troch krokoch.</b> <span class="mono">measure_cm</span> (1) pípne cez TRIG, (2) zmeria, ako dlho bol ECHO zapnutý, (3) prepočíta čas na centimetre. <span class="mono">time_pulse_us</span> čaká najviac 30 ms. Keď sa nič nevráti, vráti záporné číslo a my vrátime −1, čo znamená „nič nevidím“. Nie 0, lebo 0 cm by znamenalo, že prekážka je priamo pri senzore.</p>
+<p><b>Čakanie na servo.</b> Servo potrebuje čas, kým dôjde na nový uhol. Keby sme merali hneď, sonar by ešte pozeral inam a bodky na radare by boli posunuté. Preto <span class="mono">SETTLE_MS = 40</span>.</p>
+<p><b>Tam a späť.</b> Prvý cyklus ide 0, 2, 4 … 180. <span class="mono">range(0, 181, 2)</span> má koniec 181, lebo <span class="mono">range</span> posledné číslo nezahŕňa. Druhý cyklus ide späť 178, 176 … 2, aby sme krajné uhly 0 a 180 nemerali dvakrát po sebe.</p>
+<p><b>Ako sa ESP32 rozpráva s počítačom.</b> Každé meranie je jeden riadok textu cez <span class="mono">print()</span>, napríklad <span class="mono">90,42.5</span> alebo <span class="mono">92,-1</span>. Ten ide cez USB kábel do počítača. Program na PC číta riadok po riadku, rozdelí ho podľa čiarky na uhol a vzdialenosť a nakreslí bodku. Riadky, ktoré sa nedajú rozdeliť na dve čísla (napríklad <span class="mono"># sonar start</span>), ignoruje.</p>
+
+<!-- ======================================================= -->
+<h2 class="pb">3&nbsp;&nbsp;Driver L298N: čo nám povedal datasheet</h2>
+<p>ESP32 dá z pinu len malý prúd (miliampéry) a 3,3 V. Motor potrebuje stovky miliampérov a 6 V. Driver je „zosilňovač“: ESP32 mu dáva slabé povely a on podľa nich púšťa do motora silný prúd z batérie alebo zo zdroja.</p>
+
+<div class="fig"><svg viewBox="0 0 560 300" width="560">
+<rect x="130" y="30" width="300" height="230" rx="8" fill="#ffebee" stroke="#c62828" stroke-width="1.5"/>
+<text x="280" y="60" text-anchor="middle" font-weight="bold">modul L298N</text>
+<rect x="225" y="80" width="110" height="60" rx="4" fill="#333"/><text x="280" y="115" text-anchor="middle" fill="#fff">čip L298N</text>
+<rect x="160" y="160" width="60" height="28" rx="3" fill="#fff" stroke="#333"/><text x="190" y="179" text-anchor="middle" font-size="11">regulátor</text>
+<rect x="230" y="166" width="38" height="16" rx="2" fill="#1565c0"/><text x="249" y="200" text-anchor="middle" font-size="10">jumper 5V</text>
+<!-- motor terminals -->
+<rect x="95" y="90" width="35" height="60" fill="#2e7d32"/><text x="85" y="110" text-anchor="end">OUT1</text><text x="85" y="135" text-anchor="end">OUT2</text>
+<text x="40" y="170" text-anchor="middle" font-weight="bold">motor A</text>
+<rect x="430" y="90" width="35" height="60" fill="#2e7d32"/><text x="475" y="110">OUT3</text><text x="475" y="135">OUT4</text>
+<text x="515" y="170" text-anchor="middle" font-weight="bold">motor B</text>
+<!-- power terminal -->
+<rect x="150" y="260" width="105" height="26" fill="#2e7d32"/>
+<text x="168" y="279" fill="#fff" font-size="11">+12V</text><text x="203" y="279" fill="#fff" font-size="11">GND</text><text x="233" y="279" fill="#fff" font-size="11">+5V</text>
+<!-- header -->
+<g font-size="10.5" text-anchor="middle">
+<rect x="268" y="262" width="174" height="20" fill="#fff" stroke="#333"/>
+<text x="283" y="276">ENA</text><text x="311" y="276">IN1</text><text x="339" y="276">IN2</text><text x="367" y="276">IN3</text><text x="395" y="276">IN4</text><text x="425" y="276">ENB</text></g>
+</svg><div class="cap">Rozloženie svoriek na module L298N. Na rôznych moduloch sa môže trochu líšiť, vždy si skontroluj nápisy na doske.</div></div>
+
+<table><thead><tr><th>svorka / pin</th><th>čo to je</th></tr></thead><tbody>
+<tr><td>+12V</td><td>napájanie motorov (u nás zo zdroja, neskôr z batérie). Napriek nápisu nemusí byť presne 12 V; my dáme okolo 8 V.</td></tr>
+<tr><td>GND</td><td>zem. Musí byť spojená aj so zemou ESP32, inak driver nerozumie povelom.</td></tr>
+<tr><td>+5V</td><td>výstup z regulátora na module (keď je jumper nasadený). Pre nás zatiaľ voľný.</td></tr>
+<tr><td>OUT1, OUT2</td><td>motor A</td></tr>
+<tr><td>OUT3, OUT4</td><td>motor B. <b>Jeden driver teda riadi dva motory.</b> Auto má štyri, preto potrebuje dva drivery.</td></tr>
+<tr><td>IN1, IN2</td><td>povely pre motor A z ESP32: ktorým smerom a ako rýchlo</td></tr>
+<tr><td>IN3, IN4</td><td>povely pre motor B</td></tr>
+<tr><td>ENA, ENB</td><td>„povolenie“ motora A a B. Keď je na nich jumper, motor je stále povolený a rýchlosť riadime cez IN piny.</td></tr>
+</tbody></table>
+
+<h3>Ako IN piny určia smer</h3>
+<table><thead><tr><th>IN1</th><th>IN2</th><th>motor A</th></tr></thead><tbody>
+<tr><td>1 (alebo PWM)</td><td>0</td><td>točí sa jedným smerom (rýchlosť podľa PWM)</td></tr>
+<tr><td>0</td><td>1 (alebo PWM)</td><td>točí sa opačne</td></tr>
+<tr><td>0</td><td>0</td><td>stojí</td></tr>
+</tbody></table>
+<p>Vo vnútri čipu je takzvaný H-mostík: štyri spínače, ktoré vedia na motor pustiť plus a mínus jedným alebo opačným smerom. Preto sa motor vie točiť oboma smermi.</p>
+
+<h3>Regulátor napätia</h3>
+<p>Na module je malý regulátor, ktorý z napätia na svorke +12V spraví 5 V. Tých 5 V potrebuje logika čipu (tá časť, ktorá „počúva“ IN piny). Keď je jumper 5V nasadený, regulátor pracuje sám a nemusíme nič pripájať. Pri napätí vyššom ako 12 V sa jumper dáva preč a 5 V sa privedie zvonka, aby sa regulátor neprehrial. U nás s 8 V ostáva jumper nasadený.</p>
+
+<h3>Čísla z datasheetu, ktoré si treba pamätať</h3>
+<ul>
+<li>Jeden kanál znesie trvalo asi <b>2 A</b>. Náš motor, keď sa zasekne, berie až 2,8 A, takže motor nesmie dlho stáť zaseknutý.</li>
+<li>Čip si „zoberie“ časť napätia, asi <b>2 V</b>. Keď dáme na +12V 8 V, motor dostane asi 6 V, a to je presne napätie, na ktoré je náš motor stavaný.</li>
+<li>Pri veľkom prúde sa čip zahrieva, preto má chladič.</li>
+</ul>
+
+<!-- ======================================================= -->
+<h2>4&nbsp;&nbsp;Opakovanie: Ohmov zákon</h2>
+<div class="calc">U = R · I &nbsp;&nbsp;&nbsp;&nbsp; napätie [V] = odpor [Ω] · prúd [A]<br>
+I = U / R &nbsp;&nbsp;&nbsp;&nbsp; R = U / I</div>
+<p><b>Príklad 1, rezistor k LED.</b> Pin dáva 3,3 V, LED si zoberie 2 V, chceme 10 mA. Na rezistore ostane 3,3 − 2 = 1,3 V.</p>
+<div class="calc">R = U / I = 1,3 V / 0,010 A = 130 Ω → zoberieme najbližší väčší, napr. 150 Ω</div>
+<p><b>Príklad 2, delič pre ECHO.</b> Sonar dáva na ECHO 5 V, ale ESP32 znesie len 3,3 V. Dva rezistory za sebou (1 kΩ a 2 kΩ) si napätie rozdelia v pomere svojich odporov:</p>
+<div class="calc">prúd deličom: I = 5 V / (1000 + 2000) Ω ≈ 1,7 mA<br>
+napätie na 2 kΩ: U = 2000 · 0,0017 ≈ 3,3 V &nbsp;→ to ide do ESP32</div>
+<p><b>Príklad 3, motor.</b> Motor pri jazde berie asi 0,4 A. Štyri motory 1,6 A. Preto ich nemôžeme napájať z ESP32 a potrebujeme driver a samostatný zdroj.</p>
+
+<!-- ======================================================= -->
+<h2 class="pb">5&nbsp;&nbsp;Git a GitHub</h2>
+<p><b>Git</b> je program, ktorý si pamätá celú históriu projektu. Vždy, keď spravíš kus práce, uložíš „fotku“ všetkých súborov, ktorej sa hovorí <b>commit</b>. Ku každej sa môžeš kedykoľvek vrátiť a vidíš, kto čo kedy zmenil a prečo.</p>
+<p><b>GitHub</b> je web, kde je táto história uložená online. Na čo je dobrý:</p>
+<ul>
+<li><b>História:</b> nič sa nestratí. Keď niečo pokazíš, vrátiš sa k funkčnej verzii.</li>
+<li><b>Spolupráca:</b> viac ľudí pracuje na tom istom projekte, každý zo svojho počítača, a zmeny sa spoja.</li>
+<li><b>Záloha a zdieľanie:</b> projekt je dostupný odkiaľkoľvek. Náš je na <span class="mono">github.com/ProgramHamza/omnicar</span>.</li>
+</ul>
+<p><b>Pozor:</b> do repozitára nikdy nedávaj heslá ani kľúče. Čo je raz na GitHube, môže vidieť každý, kto má prístup.</p>
+
+<h3>Nový repozitár</h3>
+<ol>
+<li>Na github.com: <b>New repository</b>, zadať meno, <b>Create repository</b>.</li>
+<li>V priečinku s projektom na počítači:</li>
+</ol>
+<pre>git init                                      <span class="cmt"># z priečinka spraví git repozitár</span>
+git add .                                     <span class="cmt"># pridaj všetky súbory do ďalšej "fotky"</span>
+git commit -m "prvý commit"                    <span class="cmt"># ulož fotku so správou, čo sa zmenilo</span>
+git branch -M main                            <span class="cmt"># hlavná vetva sa bude volať main</span>
+git remote add origin https://github.com/MENO/REPO.git   <span class="cmt"># kam to posielať</span>
+git push -u origin main                       <span class="cmt"># pošli na GitHub</span></pre>
+<p>Kto ešte nikdy nepoužil git, musí mu raz povedať, kto je:</p>
+<pre>git config --global user.name "Tvoje Meno"
+git config --global user.email "tvoj@email"</pre>
+
+<h3>Naklonovanie nášho projektu a bežná práca</h3>
+<pre>git clone https://github.com/ProgramHamza/omnicar.git   <span class="cmt"># stiahne celý projekt aj s históriou</span>
+cd omnicar                                    <span class="cmt"># vojdi do priečinka</span>
+
+git pull                                      <span class="cmt"># stiahni, čo pribudlo od ostatných (vždy na začiatku!)</span>
+<span class="cmt"># ... pracuješ, meníš súbory ...</span>
+git status                                    <span class="cmt"># čo som zmenil?</span>
+git add esp32/sonar_radar/main.py             <span class="cmt"># tento súbor pôjde do commitu</span>
+git commit -m "sonar: rýchlejšie otáčanie"    <span class="cmt"># fotka so správou</span>
+git push                                      <span class="cmt"># pošli na GitHub</span>
+git log --oneline                             <span class="cmt"># zoznam commitov, história</span></pre>
+<p><b>Dobrá správa pri commite</b> hovorí, <b>čo</b> a <b>prečo</b> si zmenil: „sonar: STEP 5, aby radar bol rýchlejší“, nie „zmena“ alebo „asdf“.</p>
+
+<!-- ======================================================= -->
+<h2>6&nbsp;&nbsp;Ako spustiť radar</h2>
+<h3>Zapojenie</h3>
+<table><thead><tr><th>odkiaľ</th><th>kam</th></tr></thead><tbody>
+<tr><td>sonar VCC, GND</td><td>5 V (pin VIN alebo 5V na ESP32), GND</td></tr>
+<tr><td>sonar TRIG</td><td>GPIO 19</td></tr>
+<tr><td>sonar ECHO</td><td>cez 1 kΩ na GPIO 34, a z GPIO 34 cez 2 kΩ na GND (delič)</td></tr>
+<tr><td>servo hnedý, červený</td><td>GND, 5 V</td></tr>
+<tr><td>servo oranžový</td><td>GPIO 17</td></tr>
+</tbody></table>
+<h3>Krok za krokom</h3>
+<ol>
+<li>ESP32 pripoj USB káblom do počítača a otvor Thonny.</li>
+<li>Otvor <span class="mono">esp32/sonar_radar/main.py</span>, potom <b>File → Save as… → MicroPython device</b> a ulož ho presne ako <span class="mono">main.py</span>. Súbor s týmto menom ESP32 spustí samo po každom zapnutí.</li>
+<li>Stlač na ESP32 tlačidlo reset (EN). Servo sa natočí do stredu a začne sa otáčať. V Thonny vidíš riadky ako <span class="mono">90,42.5</span>.</li>
+<li><b>Zavri Thonny.</b> USB port môže mať otvorený len jeden program. Keby Thonny ostal otvorený, radar napíše, že port je obsadený.</li>
+<li>V priečinku <span class="mono">omnicar</span> v termináli (prvýkrát) nainštaluj knižnice:<br><span class="mono">pip install -r pc/requirements.txt</span></li>
+<li>Spusti radar: <span class="mono">python pc/sonar_radar/sonar_pc.py</span>. Program sám nájde port ESP32. Keď nie, zadaj ho: <span class="mono">python pc/sonar_radar/sonar_pc.py COM5</span> (číslo portu nájdeš v Správcovi zariadení).</li>
+<li>Klávesy: <b>+</b> a <b>−</b> menia rozsah, <b>C</b> zmaže bodky, <b>Esc</b> koniec. Bez ESP32 sa dá radar vyskúšať s vymyslenými dátami: <span class="mono">python pc/sonar_radar/sonar_pc.py --demo</span>.</li>
+</ol>
+
+<!-- ======================================================= -->
+<h2 class="pb">7&nbsp;&nbsp;Príručka: MicroPython do nového ESP32 cez Thonny</h2>
+<p>Nové ESP32 z obchodu nemá MicroPython. Treba ho tam raz nahrať („flashnúť“). Thonny to vie sám. Predpoklad: Thonny je nainštalovaný.</p>
+<ol>
+<li><b>Kábel.</b> ESP32 pripoj USB káblom, ktorý prenáša dáta. Niektoré káble vedia len nabíjať, s nimi počítač dosku neuvidí.</li>
+<li><b>Ovládač.</b> Vo Windows otvor Správcu zariadení, časť <b>Porty (COM a LPT)</b>. Má tam byť niečo ako „Silicon Labs CP210x (COM5)“ alebo „USB-SERIAL CH340 (COM5)“. Zapamätaj si číslo COM. Ak tam nie je nič, nainštaluj ovládač pre čip, ktorý je na doske (CP210x od Silicon Labs alebo CH340).</li>
+<li><b>Nastavenie Thonny.</b> V menu <b>Tools → Options…</b>, karta <b>Interpreter</b>. Hore vyber <b>MicroPython (ESP32)</b>, pod tým port (napríklad COM5).</li>
+<li><b>Inštalácia.</b> Vpravo dole klikni na <b>Install or update MicroPython (esptool)</b>. V okne vyber:
+<ul>
+<li>Target port: tvoj COM port,</li>
+<li>MicroPython family: <b>ESP32</b>,</li>
+<li>variant: <b>Espressif • ESP32 / WROOM</b> (bežná doska ESP32 DevKit; pre dosky ESP32-S3 alebo C3 vyber ich variant),</li>
+<li>version: najnovšiu ponúknutú.</li>
+</ul>
+Klikni <b>Install</b> a počkaj, kým sa objaví <b>Done!</b> Trvá to asi minútu.</li>
+<li><b>Keď sa nevie pripojiť</b> („Failed to connect“): skús znova a počas pripájania drž na doske tlačidlo <b>BOOT</b>. Pusti ho, keď sa začne zapisovať.</li>
+<li><b>Kontrola.</b> Zavri okno, daj <b>OK</b> a stlač v Thonny <b>Stop</b> (červené tlačidlo). Dole v okne Shell sa má objaviť riadok s „MicroPython v1…“ a výzva <span class="mono">&gt;&gt;&gt;</span>.</li>
+<li><b>Prvý test.</b> Do Shellu napíš <span class="mono">print("ahoj")</span> a Enter. Potom vyskúšaj LED na doske (na mnohých doskách je na pine 2):
+<pre>from machine import Pin
+Pin(2, Pin.OUT).value(1)     <span class="cmt"># LED zasvieti, value(0) ju zhasne</span></pre></li>
+<li><b>Ukladanie programov.</b> <b>File → Save as… → MicroPython device</b>. Súbor <span class="mono">main.py</span> sa spustí sám po zapnutí, ostatné spúšťaš z Thonny (F5).</li>
+</ol>
+
+<!-- ======================================================= -->
+<h2>8&nbsp;&nbsp;Domáca úloha</h2>
+
+<h3>A. Hraj sa so sonarom</h3>
+<ol>
+<li><b>Aký presný je sonar?</b> Polož pred sonar knihu na vzdialenosť 10, 20, 30, 50 a 100 cm (zmeraj metrom). Pri každej zapíš, čo nameral sonar. Urob tabuľku a vypočítaj rozdiel. Kde je sonar najpresnejší? Čo sa stane s mäkkou vecou, napríklad vankúšom alebo svetrom, a čo so šikmo otočenou knihou?</li>
+<li><b>Rýchlejší alebo hustejší radar.</b> Zmeň v <span class="mono">main.py</span> <span class="mono">STEP</span> na 5 a potom na 1. Čo sa zmení na radare? Skús znížiť <span class="mono">SETTLE_MS</span> na 10. Čo sa pokazí a prečo?</li>
+<li><b>Parkovací senzor.</b> Nový program (servo netreba, sonar pozerá rovno): keď je prekážka bližšie ako 30 cm, LED bliká, a čím bližšie, tým rýchlejšie. Pod 10 cm svieti stále. Nápoveda: čas čakania medzi zapnutím a vypnutím LED vypočítaj zo vzdialenosti.</li>
+<li><b>Radar ukáže najbližšiu vec.</b> V <span class="mono">main.py</span> si počas jedného prechodu pamätaj najmenšiu vzdialenosť a uhol, kde bola. Po prechode natoč servo na ten uhol a nechaj ho tam 1 sekundu. Senzor tak „ukáže prstom“ na najbližšiu vec.</li>
+<li><b>Na PC:</b> v <span class="mono">sonar_pc.py</span> nájdi, kde sa nastavuje farba bodiek (RED), a zmeň ju. Bonus: nech sú bližšie bodky červené a vzdialenejšie žlté.</li>
+</ol>
+
+<h3>B. CAD</h3>
+<ol>
+<li><b>Zmeraj sonar.</b> Posuvným meradlom zmeraj dosku sonaru: šírku, výšku, priemer oboch „očí“ (vysielač a prijímač), <b>vzdialenosť stredov očí</b> a polohu dier na skrutky. Nakresli si to na papier s rozmermi.</li>
+<li><b>Nakresli držiak sonaru</b> v Onshape: doska s dvomi otvormi pre oči a dvomi dierami na skrutky. Otvory sprav o 0,3 až 0,5 mm väčšie ako oči, lebo tlačiareň tlačí diery trochu menšie. Rozmery, ktoré budeš možno meniť (rozstup očí, tolerancia), si daj ako premenné.</li>
+<li><b>Porovnaj</b> svoj držiak s tými v našom modeli (<span class="mono">cad/omnicar_v4/print/sonar_holder_front.stl</span>). Čo je iné? Čo by si spravil lepšie?</li>
+<li><b>Bonus:</b> nakresli malú krabičku na sonar a servo, ktorá sa dá postaviť na stôl, aby radar nemusel ležať voľne.</li>
+</ol>
+
+<h3>C. GitHub</h3>
+<ol>
+<li>Naklonuj si repozitár <span class="mono">omnicar</span> k sebe na počítač.</li>
+<li>Vytvor priečinok <span class="mono">ulohy/</span> a daj doň svoj program na parkovací senzor a fotku alebo STL svojho držiaka.</li>
+<li>Sprav commit s dobrou správou a pošli ho na GitHub (<span class="mono">git add</span>, <span class="mono">git commit</span>, <span class="mono">git push</span>). Na budúcej hodine si to pozrieme na GitHube v histórii.</li>
+</ol>
+
+</body></html>

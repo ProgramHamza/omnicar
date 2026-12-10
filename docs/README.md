@@ -1,6 +1,6 @@
 # Documents
 
-Lesson notes from lessons 1–8, in Slovak.
+Lesson notes from lessons 1–9, in Slovak.
 
 | File | What it is |
 |---|---|
@@ -14,6 +14,7 @@ Lesson notes from lessons 1–8, in Slovak.
 | `07_motory_enkodery.pdf` | Lesson 7: motors with encoders, reading datasheets and wiring a part |
 | `07_enkoder_a_regulacia_animacia.html` | Lesson 7: interactive animation of an encoder and speed control (open in a browser) |
 | `08_sonar_a_stepper.pdf` | Notes from lesson 8: sonar, stepper motors |
+| `09_sonar_driver_github.pdf` | Lesson 9: the sonar code line by line, L298N driver datasheet, Ohm's law, Git and GitHub, running the radar, installing MicroPython on a new ESP32 with Thonny, homework (sonar, CAD, GitHub) |
 
 ## Diagrams (`schematics/`)
 

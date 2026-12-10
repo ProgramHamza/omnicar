@@ -9,6 +9,7 @@ import html
 import re
 import shutil
 import subprocess
+import tempfile
 import sys
 from pathlib import Path
 
@@ -20,6 +21,7 @@ EDGE = Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe")
 
 PDFS = [  # (priečinok, zdroj, výsledné PDF)
     (DOCS, "poznamky_8.html", "08_sonar_a_stepper.pdf"),
+    (DOCS, "poznamky_9.src.html", "09_sonar_driver_github.pdf"),
     (PRIVATE, "plan_9_10.html", "09_10_plan_hodin_povodny.pdf"),
     (PRIVATE, "plan_9_novy.html", "09_hodina_plan.pdf"),
     (PRIVATE, "navod_auto.src.html", "09_13_auto_mecanum_navod.pdf"),
@@ -32,6 +34,8 @@ COMMENT = re.compile(r"(#.*)$")
 
 
 def find_code(name: str) -> Path:
+    if "/" in name:                      # cesta od koreňa repozitára, napr. esp32/sonar_radar/main.py
+        return ROOT / name
     for folder in CODE_DIRS:
         if (folder / name).exists():
             return folder / name
@@ -88,7 +92,7 @@ def render(src: Path) -> Path:
     if not src.name.endswith(".src.html"):
         return src
     text = src.read_text("utf-8")
-    text = re.sub(r"<!--CODE:([\w.]+)-->", lambda m: code_block(m.group(1)), text)
+    text = re.sub(r"<!--CODE:([\w./]+)-->", lambda m: code_block(m.group(1)), text)
     text = text.replace("<!--MOVES-->", moves_figure())
     out = src.with_name(src.name.replace(".src.html", ".html"))
     out.write_text(text, "utf-8")
@@ -96,7 +100,7 @@ def render(src: Path) -> Path:
 
 
 def print_pdf(page: Path, pdf: Path) -> None:
-    profile = DOCS / ".edge_tmp"
+    profile = Path(tempfile.mkdtemp(prefix="edge_pdf_"))   # vlastný profil pre každé PDF, inak sa Edge zasekne
     try:
         subprocess.run([str(EDGE), "--headless", "--disable-gpu", f"--user-data-dir={profile}",
                         "--no-pdf-header-footer", f"--print-to-pdf={pdf}", page.as_uri()],

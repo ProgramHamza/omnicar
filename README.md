@@ -36,7 +36,7 @@ two ultrasonic sensors (front and rear), and the car brakes by itself before hit
 
 ## Documents (Slovak)
 
-- Lessons 1–8 (electricity, ESP32 and MicroPython, PWM, CAD, motors, sonar, encoders, stepper motors): `docs/01_…` to `docs/08_…`, listed in [`docs/README.md`](docs/README.md).
+- Lessons 1–9 (electricity, ESP32 and MicroPython, PWM, CAD, motors, sonar, encoders, stepper motors, motor driver, GitHub): `docs/01_…` to `docs/09_…`, listed in [`docs/README.md`](docs/README.md).
 
 ## Hardware
 
