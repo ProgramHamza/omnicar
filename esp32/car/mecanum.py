@@ -1,44 +1,63 @@
 # mecanum.py - ako z "kam chcem ísť" spraviť rýchlosti 4 kolies.
 #
-# Tri čísla, každé od -1 do +1:
+# Tri čísla, každé od -1 do +1, opisujú pohyb celého auta:
 #   vx = dopredu (+) / dozadu (-)
-#   vy = doľava (+)  / doprava (-)      (bokom, auto sa neotáča)
-#   w  = otáčanie doľava (+) / doprava (-)  (na mieste)
+#   vy = doľava (+)  / doprava (-)       (bokom, predok stále pozerá dopredu)
+#   w  = otáčanie doľava (+) / doprava (-)   (na mieste, proti / v smere hodiniek)
 #
-# Mecanum koleso tlačí šikmo (pod 45 stupňami). Keď sčítame šikmé sily
-# všetkých 4 kolies, vyjde z toho pohyb celého auta. Výsledné vzorce:
+# Prečo to ide: mecanum koleso má po obvode valčeky pootočené o 45 stupňov.
+# Keď sa koleso točí dopredu, netlačí auto rovno dopredu, ale ŠIKMO.
+# Zhora vyzerajú valčeky všetkých 4 kolies ako písmeno X a šikmé sily vyzerajú takto:
+#   FL tlačí dopredu-doprava    FR tlačí dopredu-doľava
+#   RL tlačí dopredu-doľava     RR tlačí dopredu-doprava
+# Keď sa točia všetky dopredu, bočné časti sa vyrušia (dve doprava, dve doľava) a auto ide rovno.
+# Keď niektoré točíme dozadu, vyrušia sa iné časti a auto ide bokom alebo sa otáča.
+#
+# Pre každý pohyb vieme, ako sa má točiť každé koleso (+1 dopredu, -1 dozadu):
+#              dopredu (vx)   doľava (vy)   otočka doľava (w)
+#   FL              +1            -1              -1
+#   FR              +1            +1              +1
+#   RL              +1            +1              -1
+#   RR              +1            -1              +1
+# Keď chceme viac pohybov naraz (dopredu A doľava = šikmo), čísla v riadku jednoducho sčítame.
+# Riadky tabuľky sú presne tieto vzorce:
 #   FL = vx - vy - w        FR = vx + vy + w
 #   RL = vx + vy - w        RR = vx - vy + w
-# Kombinácie fungujú samé: vx a vy naraz = šikmo, vx a w naraz = oblúk.
 
 
 def mix(vx, vy, w):
     """Vráti rýchlosti kolies (FL, FR, RL, RR), každú v rozsahu -1..+1."""
-    fl = vx - vy - w
-    fr = vx + vy + w
-    rl = vx + vy - w
-    rr = vx - vy + w
-    # Ak niektoré koleso vyjde viac ako 1, zmenšíme VŠETKY rovnakým pomerom,
-    # aby sa nezmenil smer jazdy, len rýchlosť.
+    fl = vx - vy - w       # predné ľavé
+    fr = vx + vy + w       # predné pravé
+    rl = vx + vy - w       # zadné ľavé
+    rr = vx - vy + w       # zadné pravé
+    # Problém: šikmo dopredu doľava (vx=1, vy=1) dá FR = 2, ale motor vie najviac 1.
+    # Keby sme len FR orezali na 1, zmenil by sa pomer medzi kolesami a auto by išlo inam.
+    # Preto VŠETKY vydelíme najväčším číslom: smer ostane rovnaký, len je to pomalšie.
+    # Jednotka v max() zaručí, že malé čísla (napr. 0.3) nezväčšíme, keď nie je treba.
     biggest = max(abs(fl), abs(fr), abs(rl), abs(rr), 1.0)
     return fl / biggest, fr / biggest, rl / biggest, rr / biggest
 
 
 class MecanumDrive:
+    """Celé auto: 4 motory, ktoré sa ovládajú spolu."""
+
     def __init__(self, fl, fr, rl, rr):
+        # Dostaneme 4 objekty Motor a uložíme ich v poradí FL, FR, RL, RR (rovnaké ako vracia mix).
         self.motors = (fl, fr, rl, rr)
 
     def drive(self, vx, vy, w, speed=1.0):
         """Hlavná funkcia: všetky pohyby idú cez ňu. speed = celková rýchlosť 0..1."""
+        # zip spáruje motory s rýchlosťami: (FL motor, FL rýchlosť), (FR motor, FR rýchlosť) ...
         for motor, s in zip(self.motors, mix(vx, vy, w)):
-            motor.set(s * speed)
+            motor.set(s * speed)       # každému motoru pošleme jeho číslo, zmenšené o celkovú rýchlosť
 
     def stop(self):
         for motor in self.motors:
             motor.stop()
 
-    # Pohodlné skratky. Každá je len drive() s inými číslami.
-    def forward(self, speed=0.6):
+    # Pohodlné skratky. Každá je len drive() s inými číslami (vx, vy, w).
+    def forward(self, speed=0.6):        # speed=0.6 = predvolená hodnota, keď nič nenapíšeme
         self.drive(1, 0, 0, speed)
 
     def backward(self, speed=0.6):

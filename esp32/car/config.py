@@ -17,7 +17,7 @@ MOTOR_PINS = {
 MOTOR_INVERT = {"FL": False, "FR": False, "RL": False, "RR": False}
 
 MOTOR_PWM_HZ = 1000   # ako rýchlo sa PWM zapína a vypína (1000x za sekundu)
-MIN_DUTY = 0.35       # pod týmto výkonom sa TT motor ani nepohne (doladíme testom)
+MIN_DUTY = 0.35       # pod týmto výkonom sa motor ani nepohne (zmeriame na hodine 10)
 
 # ---------- SERVÁ (SG90) ----------
 SERVO_PINS = {"front": 17, "rear": 18}

@@ -26,6 +26,7 @@ PDFS = [  # (priečinok, zdroj, výsledné PDF)
     (PRIVATE, "plan_9_novy.html", "09_hodina_plan.pdf"),
     (PRIVATE, "navod_auto.src.html", "09_13_auto_mecanum_navod.pdf"),
     (PRIVATE, "plan_10_11.html", "10_11_plan_hodin.pdf"),
+    (PRIVATE, "mecanum_vysvetlenie.src.html", "mecanum_a_motor_vysvetlenie.pdf"),
 ]
 
 sys.path.insert(0, str(CODE_DIRS[0]))
