@@ -1,6 +1,6 @@
 # motor_live.py - jeden motor, rýchlosť meníš za behu a vidíš otáčky z enkódera.
 # Zapojenie: L298N IN1 -> GPIO 25, IN2 -> GPIO 26, motor na OUT1 OUT2,
-#            enkóder A -> GPIO 14 a B -> GPIO 27, každý cez delič 1k / 2k (enkóder má 5 V),
+#            enkóder A -> GPIO 21 a B -> GPIO 22, každý cez delič 1k / 2k (enkóder má 5 V),
 #            enkóder VCC na 5 V, všetky GND spolu.
 # Spusti v Thonny (F5) a do konzoly píš číslo a Enter:
 #    50   = 50 % dopredu      -80 = 80 % dozadu      0 = stoj      q = koniec
@@ -13,7 +13,7 @@ from machine import Pin
 import config
 from motor import Motor
 
-ENC_A, ENC_B = 14, 27       # piny enkódera (27 je v aute motor FR, tu ho ešte nepoužívame)
+ENC_A, ENC_B = 21, 22       # piny enkódera: v aute sú voľné, takže môžu ostať zapojené
 COUNTS_PER_WHEEL_REV = 0    # 0 = ešte nevieme. Zisti: otoč koleso rukou presne 10-krát
                             # a vydeľ "počet" desiatimi. Potom sa ukazujú otáčky za minútu.
 
