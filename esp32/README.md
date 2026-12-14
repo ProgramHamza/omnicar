@@ -22,6 +22,7 @@ Everything here runs on the ESP32, not on the PC.
 | `index.html` | Phone page with two joysticks and a speed slider |
 | `test_motors.py` | First test: each wheel spins forward for 1 s (wheels in the air) |
 | `test_moves.py` | Second test: all moves for 1 s each (car on the floor) |
+| `jazda_jednoducho.py` | Simplest drive program: forward, backward, left and right sideways, no formulas (needs config.py and motor.py) |
 | `motor_live.py` | One motor: type the speed in Thonny while it runs, see encoder pulses and RPM |
 
 Upload: select all files in `car/` in the PC half, right click → **Upload to /**.
