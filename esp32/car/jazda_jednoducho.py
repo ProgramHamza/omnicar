@@ -35,10 +35,20 @@ VYPIS_MS = 250         # ako často vypisovať rýchlosť
 # Kalibrácia: daj RYCHLOST_MPS = 1 (= naplno), pozri, akú rýchlosť auto vypíše, a napíš ju sem.
 MAX_SPEED_MPS = 0.50
 
-# Štyri kolesá: každé má svoj enkóder a motor. Motor enkóderu hlási smer.
-mena = ("FL", "FR", "RL", "RR")
-enkodery = [Encoder(config.ENCODER_PINS[m]) for m in mena]
-fl, fr, rl, rr = [Motor(m, enc) for m, enc in zip(mena, enkodery)]
+# Štyri enkódery: každý počíta ticky jedného kolesa (piny sú v config.py: 21, 22, 5, 15)
+enc_fl = Encoder(config.ENCODER_PINS["FL"])   # predné ľavé
+enc_fr = Encoder(config.ENCODER_PINS["FR"])   # predné pravé
+enc_rl = Encoder(config.ENCODER_PINS["RL"])   # zadné ľavé
+enc_rr = Encoder(config.ENCODER_PINS["RR"])   # zadné pravé
+
+# Štyri motory: meno povie, ktoré piny z config.py použiť. Motor dostane aj svoj enkóder,
+# aby mu mohol hlásiť, ktorým smerom sa točí.
+fl = Motor("FL", enc_fl)   # predné ľavé
+fr = Motor("FR", enc_fr)   # predné pravé
+rl = Motor("RL", enc_rl)   # zadné ľavé
+rr = Motor("RR", enc_rr)   # zadné pravé
+
+enkodery = (enc_fl, enc_fr, enc_rl, enc_rr)   # všetky štyri spolu, aby sme ich vedeli prejsť naraz
 
 
 def na_vykon(mps):
@@ -63,6 +73,8 @@ def dozadu(v=RYCHLOST_MPS):
 
 
 def dolava(v=RYCHLOST_MPS):
+    # FL a RR dostanú -v: aby koleso tlačilo doľava, musí sa točiť dozadu.
+    # FR a RL dostanú +v: tie tlačia doľava, keď sa točia dopredu.
     kolesa(-v, v, v, -v)
 
 
