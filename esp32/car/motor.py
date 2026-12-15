@@ -24,11 +24,13 @@ FULL = 65535  # duty_u16 berie čísla 0 až 65535: 0 = stále vypnuté, 65535 =
 class Motor:
     """Jeden motor. Trieda je "plán": z neho spravíme 4 motory, ktoré sa líšia len pinmi."""
 
-    def __init__(self, name):
+    def __init__(self, name, encoder=None):
         # __init__ sa spustí raz, keď napíšeme napr. Motor("FL"). name je "FL", "FR", "RL" alebo "RR".
+        # encoder je nepovinný: keď ho dáme, motor mu bude hlásiť, ktorým smerom sa točí.
         pin_a, pin_b = config.MOTOR_PINS[name]     # zo slovníka vyberieme dva piny, napr. (25, 26)
         self.name = name                           # self.niečo = premenná, ktorú si tento motor pamätá
         self.invert = config.MOTOR_INVERT[name]    # True = tento motor je zapojený "naopak", otočíme ho v kóde
+        self.encoder = encoder
         # Na oboch pinoch zapneme PWM, zatiaľ s duty 0, takže motor stojí.
         self.a = PWM(Pin(pin_a), freq=config.MOTOR_PWM_HZ, duty_u16=0)   # pin "dopredu" (IN1 alebo IN3)
         self.b = PWM(Pin(pin_b), freq=config.MOTOR_PWM_HZ, duty_u16=0)   # pin "dozadu"  (IN2 alebo IN4)
@@ -38,6 +40,10 @@ class Motor:
         # 1. Orezanie: keby niekto poslal 1.7 alebo -3, spravíme z toho 1.0 alebo -1.0.
         #    min(1.0, speed) zoberie menšie z dvoch čísel, max(-1.0, ...) väčšie.
         speed = max(-1.0, min(1.0, speed))
+
+        # Enkóder s jedným pinom nevie smer, tak mu ho povieme (smer kolesa z pohľadu auta).
+        if self.encoder is not None and abs(speed) >= 0.02:
+            self.encoder.direction = 1 if speed > 0 else -1
 
         # 2. Otočenie: ak je motor zapojený naopak (alebo je zrkadlovo na druhej strane auta),
         #    otočíme znamienko. Zvyšok programu sa o tom nemusí dozvedieť.

@@ -23,7 +23,8 @@ Everything here runs on the ESP32, not on the PC.
 | `test_motors.py` | First test: each wheel spins forward for 1 s (wheels in the air) |
 | `test_moves.py` | Second test: all moves for 1 s each (car on the floor) |
 | `jazda_jednoducho.py` | Simplest drive program: forward, backward, left and right sideways, no formulas (needs config.py and motor.py) |
-| `motor_live.py` | One motor: type the speed in Thonny while it runs, see encoder pulses and RPM |
+| `encoder.py` | Counts encoder ticks; gives wheel RPM, speed in m/s and distance |
+| `motor_live.py` | One motor: type the speed in Thonny while it runs, see ticks, RPM and m/s (needs encoder.py) |
 
 Upload: select all files in `car/` in the PC half, right click → **Upload to /**.
 Run a test: open it from the ESP32 half and press F5. `main.py` runs by itself after every reset;

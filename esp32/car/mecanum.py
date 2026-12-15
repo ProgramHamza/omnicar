@@ -24,6 +24,8 @@
 #   FL = vx - vy - w        FR = vx + vy + w
 #   RL = vx + vy - w        RR = vx - vy + w
 
+import config
+
 
 def mix(vx, vy, w):
     """Vráti rýchlosti kolies (FL, FR, RL, RR), každú v rozsahu -1..+1."""
@@ -37,6 +39,21 @@ def mix(vx, vy, w):
     # Jednotka v max() zaručí, že malé čísla (napr. 0.3) nezväčšíme, keď nie je treba.
     biggest = max(abs(fl), abs(fr), abs(rl), abs(rr), 1.0)
     return fl / biggest, fr / biggest, rl / biggest, rr / biggest
+
+
+def car_speed(fl, fr, rl, rr):
+    """Opak mix(): z rýchlostí 4 kolies v m/s (z enkóderov) vypočíta, ako sa hýbe celé auto.
+
+    Vráti (vx, vy, w): vx dopredu v m/s, vy doľava v m/s, w otáčanie doľava v stupňoch za sekundu.
+    Je to tá istá tabuľka znamienok, len čítaná opačne: spriemerujeme 4 kolesá.
+    Pozor: bokom sa valčeky trochu šmýkajú, takže skutočné vy býva menšie, ako vyjde tu.
+    """
+    vx = (fl + fr + rl + rr) / 4          # všetky dopredu = auto dopredu
+    vy = (-fl + fr + rl - rr) / 4         # znamienka zo stĺpca "doľava" v tabuľke
+    # otáčanie: rýchlosť na obvode vydelená vzdialenosťou kolies od stredu = radiány za sekundu
+    arm_m = (config.HALF_WHEELBASE_MM + config.HALF_TRACK_MM) / 1000
+    w_rad = (-fl + fr - rl + rr) / (4 * arm_m)
+    return vx, vy, w_rad * 180 / 3.14159265
 
 
 class MecanumDrive:

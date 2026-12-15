@@ -19,6 +19,20 @@ MOTOR_INVERT = {"FL": False, "FR": False, "RL": False, "RR": False}
 MOTOR_PWM_HZ = 1000   # ako rýchlo sa PWM zapína a vypína (1000x za sekundu)
 MIN_DUTY = 0.35       # pod týmto výkonom sa motor ani nepohne (zmeriame na hodine 10)
 
+# ---------- ENKÓDERY A KOLESÁ ----------
+# Enkóder pošle "tick" (impulz) zakaždým, keď sa motor kúsok pootočí.
+# Z datasheetu FIT0450: 8 tickov na otáčku motora x prevodovka 120 = 960 tickov na otáčku kolesa.
+# Over: otoč kolesom rukou presne 10-krát v motor_live.py, počet / 10 má byť okolo 960.
+COUNTS_PER_WHEEL_REV = 960
+WHEEL_DIAMETER_MM = 60       # mecanum koleso DFRobot FIT0765
+# Kanál A enkódera každého kolesa (každý cez delič 1k / 2k, enkóder má 5 V).
+# Smer pri jazde berieme z toho, ktorým smerom motor točíme, preto stačí jeden pin na koleso.
+ENCODER_PINS = {"FL": 21, "FR": 22, "RL": 5, "RR": 15}
+ENCODER_B_TEST = 14          # kanál B, len pre motor_live.py (ukážka, ako enkóder pozná smer)
+# Rozmery auta z modelu v4, merané od stredu auta k stredu kolesa:
+HALF_WHEELBASE_MM = 70       # dopredu / dozadu (rázvor 140 mm)
+HALF_TRACK_MM = 84           # doľava / doprava (rozchod asi 168 mm)
+
 # ---------- SERVÁ (SG90) ----------
 SERVO_PINS = {"front": 17, "rear": 18}
 SERVO_CENTER = 90     # uhol, pri ktorom sonar pozerá rovno
