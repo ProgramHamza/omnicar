@@ -22,7 +22,7 @@ Everything here runs on the ESP32, not on the PC.
 | `index.html` | Phone page with two joysticks and a speed slider |
 | `test_motors.py` | First test: each wheel spins forward for 1 s (wheels in the air) |
 | `test_moves.py` | Second test: all moves for 1 s each (car on the floor) |
-| `jazda_jednoducho.py` | Simplest drive program: forward, backward, left and right sideways, no formulas (needs config.py and motor.py) |
+| `jazda_jednoducho.py` | Simplest drive program: forward, backward, left and right sideways; speed in m/s, prints the measured speed of each wheel and of the car (needs config, motor, encoder, mecanum) |
 | `encoder.py` | Counts encoder ticks; gives wheel RPM, speed in m/s and distance |
 | `motor_live.py` | One motor: type the speed in Thonny while it runs, see ticks, RPM and m/s (needs encoder.py) |
 
