@@ -22,6 +22,7 @@ EDGE = Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe")
 PDFS = [  # (priečinok, zdroj, výsledné PDF)
     (DOCS, "poznamky_8.html", "08_sonar_a_stepper.pdf"),
     (DOCS, "poznamky_9.src.html", "09_sonar_driver_github.pdf"),
+    (DOCS, "poznamky_10.src.html", "10_vektory_mecanum_enkodery.pdf"),
     (PRIVATE, "plan_9_10.html", "09_10_plan_hodin_povodny.pdf"),
     (PRIVATE, "plan_9_novy.html", "09_hodina_plan.pdf"),
     (PRIVATE, "navod_auto.src.html", "09_13_auto_mecanum_navod.pdf"),

@@ -1,6 +1,6 @@
 # Documents
 
-Lesson notes from lessons 1–9, in Slovak.
+Lesson notes from lessons 1–10, in Slovak.
 
 | File | What it is |
 |---|---|
@@ -15,6 +15,7 @@ Lesson notes from lessons 1–9, in Slovak.
 | `07_enkoder_a_regulacia_animacia.html` | Lesson 7: interactive animation of an encoder and speed control (open in a browser) |
 | `08_sonar_a_stepper.pdf` | Notes from lesson 8: sonar, stepper motors |
 | `09_sonar_driver_github.pdf` | Lesson 9: the sonar code line by line, L298N driver datasheet, Ohm's law, Git and GitHub, running the radar, installing MicroPython on a new ESP32 with Thonny, homework (sonar, CAD, GitHub) |
+| `10_vektory_mecanum_enkodery.pdf` | Lesson 10: wheel speed from RPM, vectors and coordinates, why mecanum wheels drive in any direction, wheel speed table, drive program without encoders, encoder code, homework: wiring the encoders |
 
 ## Diagrams (`schematics/`)
 
