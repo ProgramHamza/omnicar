@@ -39,7 +39,13 @@ class Encoder:
         handler = self._tick_with_b if self._b else self._tick
         # hard=True: funkcia sa zavolá hneď pri ticku, aj keď ich príde 2500 za sekundu.
         # V takej funkcii sa nesmie vytvárať nič nové (žiadne zoznamy, texty), len sčítať čísla.
-        self._a.irq(trigger=Pin.IRQ_RISING, handler=handler, hard=True)
+        # Staršie verzie MicroPythonu pre ESP32 hard=True nepoznajú a hlásia
+        # "extra keyword arguments given". Vtedy použijeme obyčajné prerušenie:
+        # funguje tiež, len pri plnej rýchlosti môže pár tickov vynechať.
+        try:
+            self._a.irq(trigger=Pin.IRQ_RISING, handler=handler, hard=True)
+        except TypeError:
+            self._a.irq(trigger=Pin.IRQ_RISING, handler=handler)
 
     def _tick(self, pin):
         self.count += self.direction
