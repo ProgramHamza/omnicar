@@ -16,21 +16,6 @@ from mecanum import mix  # noqa: E402  (ten istý súbor, ktorý beží v ESP32)
 HERE = CAR_CODE                     # odtiaľ berieme index.html
 PORT = 8000
 
-# Vymyslená izba pre radar: stena 120 cm vpredu, krabica vľavo, stena vpravo
-SWEEP = list(range(-60, 61, 10)) + list(range(50, -60, -10))
-fake_scan = {}
-step = 0
-
-
-def fake_distance(deg):
-    if 20 <= deg <= 40:
-        d = 45                                   # krabica vľavo vpredu
-    elif deg <= -40:
-        d = 70                                   # stena vpravo
-    else:
-        d = 120                                  # stena vpredu
-    return None if random.random() < 0.05 else round(d + random.uniform(-3, 3), 1)
-
 
 def number(params, key, low, high):
     try:
@@ -60,13 +45,7 @@ class FakeCar(BaseHTTPRequestHandler):
             if vx or vy or w:
                 wheels = " ".join(f"{n}={v * s:+.2f}" for n, v in zip(("FL", "FR", "RL", "RR"), mix(vx, vy, w)))
                 print(f"x={vx:+.2f} y={vy:+.2f} r={w:+.2f} s={s:.2f}  ->  {wheels}")
-            global step
-            looking = SWEEP[step % len(SWEEP)]
-            step += 1
-            fake_scan[looking] = fake_distance(looking)
-            front = [d for b, d in fake_scan.items() if abs(b) <= 20 and d is not None]
-            fake = {"front": min(front) if front else None, "rear": None, "a": looking,
-                    "scan": sorted([b, d] for b, d in fake_scan.items())}
+            fake = {"front": round(random.uniform(10, 120), 1), "rear": None}
             self.reply(200, "application/json", json.dumps(fake))
         elif url.path == "/look":
             print("servo", params.get("side", ["front"])[0], "->", params.get("a", ["90"])[0], "stupňov")
