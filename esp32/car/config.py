@@ -41,6 +41,17 @@ SERVO_CENTER = 90     # uhol, pri ktorom sonar pozerá rovno
 # (TRIG, ECHO). ECHO piny 34 a 35 vedia byť len vstupy, preto sú ideálne na ECHO.
 SONAR_PINS = {"front": (19, 34), "rear": (23, 35)}
 STOP_CM = 15          # bližšie ako toto auto nepustí do prekážky
+SONARS_USED = ("front",)   # ktoré sonary sú zapojené; keď pribudne zadný: ("front", "rear")
+
+# ---------- RADAR: predné servo otáča sonar sem a tam ----------
+SWEEP = True          # False = sonar pozerá len rovno
+SWEEP_FROM = 30       # uhol serva na jednom kraji (stupne)
+SWEEP_TO = 150        # uhol serva na druhom kraji
+SWEEP_STEP = 10       # o koľko stupňov sa posunie medzi dvoma meraniami
+SWEEP_WAIT_MS = 80    # čas, kým servo dôjde na nový uhol a sonar zmeria
+SERVO_LEFT_IS_HIGH = True   # väčší uhol serva = sonar pozerá doľava. Ak je radar
+                            # v telefóne zrkadlovo otočený, prepni na False.
+FRONT_CONE = 20       # meranie do ±20° od stredu sa počíta ako "vpredu" (brzda)
 
 # ---------- WIFI ----------
 # ESP32 si vytvorí vlastnú WiFi sieť. Telefón sa na ňu pripojí a otvorí 192.168.4.1
