@@ -7,7 +7,10 @@
 #
 # Telefón posiela asi 10x za sekundu adresu typu  /cmd?x=0.5&y=0&r=0&s=0.8
 #   x = dopredu/dozadu, y = doľava/doprava, r = otáčanie, s = rýchlosť (0..1)
-# ESP32 odpovie vzdialenosťami sonarov, napr. {"front": 42.0, "rear": null}
+# ESP32 odpovie vzdialenosťami sonarov a radarom, napr.
+#   {"front": 42.0, "rear": null, "a": 20, "scan": [[-60, 80.5], [-50, null], ...]}
+#   scan = zoznam [smer, vzdialenosť]; smer v stupňoch, 0 = rovno, + = doľava, - = doprava
+#   a    = kam sonar práve pozerá (na kreslenie lúča)
 import asyncio
 import json
 import time
@@ -22,9 +25,11 @@ from servo_sg90 import Servo
 
 # ---------- hardvér ----------
 car = MecanumDrive(Motor("FL"), Motor("FR"), Motor("RL"), Motor("RR"))
-sonars = {side: Sonar(*pins) for side, pins in config.SONAR_PINS.items()}
+sonars = {side: Sonar(*config.SONAR_PINS[side]) for side in config.SONARS_USED}
 servos = {side: Servo(pin, config.SERVO_CENTER) for side, pin in config.SERVO_PINS.items()}
 distance = {"front": None, "rear": None}       # posledné namerané hodnoty
+scan = {}           # radar: smer -> vzdialenosť (posledné meranie v každom smere)
+looking = 0         # kam predný sonar práve pozerá
 last_command_ms = time.ticks_ms()
 
 
@@ -94,7 +99,9 @@ async def handle_client(reader, writer):
             last_command_ms = time.ticks_ms()
             safe_drive(number(params, "x", -1, 1), number(params, "y", -1, 1),
                        number(params, "r", -1, 1), number(params, "s", 0, 1))
-            await send(writer, "200 OK", "application/json", json.dumps(distance))
+            reply = {"front": distance["front"], "rear": distance["rear"], "a": looking,
+                     "scan": sorted([b, d] for b, d in scan.items())}
+            await send(writer, "200 OK", "application/json", json.dumps(reply))
         elif route == "/look":                            # natočenie serva: /look?side=front&a=45
             side = params.get("side", "front")
             if side in servos:
@@ -117,12 +124,41 @@ async def watchdog():
         await asyncio.sleep_ms(100)
 
 
-# ---------- sonary: striedavo vpredu a vzadu ----------
+# ---------- radar: predný sonar sa otáča sem a tam ----------
+def bearing(servo_angle):
+    """Uhol serva -> smer od auta: 0 = rovno, + = doľava, - = doprava."""
+    b = servo_angle - config.SERVO_CENTER
+    return b if config.SERVO_LEFT_IS_HIGH else -b
+
+
+def front_distance():
+    """Najbližšia prekážka v kuželi vpredu (to používa brzda v safe_drive)."""
+    near = [d for b, d in scan.items() if abs(b) <= config.FRONT_CONE and d is not None]
+    return min(near) if near else None
+
+
+def sweep_angles():
+    """30, 40, ... 150, 140, ... 40: tam a späť, kraje len raz."""
+    up = list(range(config.SWEEP_FROM, config.SWEEP_TO + 1, config.SWEEP_STEP))
+    return up + up[-2:0:-1]
+
+
 async def sonar_loop():
+    global looking
+    angles = sweep_angles() if config.SWEEP else [config.SERVO_CENTER]
     while True:
-        for side in ("front", "rear"):          # nikdy nie oba naraz, počuli by sa navzájom
-            distance[side] = sonars[side].distance_cm()
-            await asyncio.sleep_ms(60)
+        for angle in angles:
+            if "front" in sonars:
+                servos["front"].angle(angle)
+                await asyncio.sleep_ms(config.SWEEP_WAIT_MS)   # servo dôjde na miesto
+                looking = bearing(angle)
+                scan[looking] = sonars["front"].distance_cm()
+                distance["front"] = front_distance()
+            if "rear" in sonars:                               # zadný len rovno, ak je zapojený
+                await asyncio.sleep_ms(30)                     # ozvena predného doznie
+                distance["rear"] = sonars["rear"].distance_cm()
+            if not sonars:
+                await asyncio.sleep_ms(200)
 
 
 async def main():
