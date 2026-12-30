@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Homework solution: blink an LED once a second</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.calc{text-align:center;margin:8pt 0}
+.frac{display:inline-block;vertical-align:middle;text-align:center;line-height:1.3}
+.frac span{display:block;padding:0 4pt}
+.frac span:first-child{border-bottom:.7pt solid #000}
+td.c,th.c{text-align:center}
+</style></head><body>
+
+<h1>Homework: solution</h1>
+<div class="sub">Make an LED blink once a second</div>
+
+<h2>1&nbsp;&nbsp;The finished program</h2>
+<pre>from machine import Pin, PWM
+from time import sleep
+
+ledka = PWM(Pin(1), duty=0, freq=5)
+
+while True:
+    ledka.duty(0)
+    sleep(0.9)
+    ledka.duty(70)
+    sleep(0.1)</pre>
+<p>The program repeats this again and again: the LED is off for 0.9 s and on for 0.1 s. One cycle takes 0.9 + 0.1 = 1 s, so the LED lights up exactly once a second.</p>
+<div class="fig"><svg viewBox="0 0 450 98" width="450"><rect x="40" y="38" width="135" height="20" fill="#d8d8d8" stroke="#333"/><rect x="175" y="38" width="15" height="20" fill="#444" stroke="#333"/><line x1="40" y1="22" x2="190" y2="22" stroke="#333" stroke-width="1.2" fill="none"/><path d="M46,18.5 L40,22 L46,25.5" stroke="#333" stroke-width="1.2" fill="none"/><path d="M184,18.5 L190,22 L184,25.5" stroke="#333" stroke-width="1.2" fill="none"/><text x="115" y="15" text-anchor="middle" >1 cycle = 1 s</text><text x="110" y="73" text-anchor="middle" class="m">duty(0), sleep(0.9)</text><rect x="190" y="38" width="135" height="20" fill="#d8d8d8" stroke="#333"/><rect x="325" y="38" width="15" height="20" fill="#444" stroke="#333"/><line x1="190" y1="22" x2="340" y2="22" stroke="#333" stroke-width="1.2" fill="none"/><path d="M196,18.5 L190,22 L196,25.5" stroke="#333" stroke-width="1.2" fill="none"/><path d="M334,18.5 L340,22 L334,25.5" stroke="#333" stroke-width="1.2" fill="none"/><text x="265" y="15" text-anchor="middle" >1 cycle = 1 s</text><text x="260" y="73" text-anchor="middle" class="m">duty(0), sleep(0.9)</text><line x1="40" y1="17" x2="40" y2="78" stroke="#999"/><text x="40" y="92" text-anchor="middle" >0 s</text><line x1="190" y1="17" x2="190" y2="78" stroke="#999"/><text x="190" y="92" text-anchor="middle" >1 s</text><line x1="340" y1="17" x2="340" y2="78" stroke="#999"/><text x="340" y="92" text-anchor="middle" >2 s</text><text x="348" y="52" text-anchor="start" >dark = LED on</text></svg></div>
+
+<h2>2&nbsp;&nbsp;Line by line</h2>
+<table>
+<thead><tr><th>line</th><th>what it does</th></tr></thead>
+<tbody>
+<tr><td><code>from machine import Pin, PWM</code></td><td>takes the pin and PWM tools from the library <code>machine</code></td></tr>
+<tr><td><code>from time import sleep</code></td><td>takes waiting from the library <code>time</code></td></tr>
+<tr><td><code>ledka = PWM(Pin(1), duty=0, freq=5)</code></td><td>pin 1 is a PWM output, off at the start, 5 Hz</td></tr>
+<tr><td><code>while True:</code></td><td>everything indented under it repeats forever</td></tr>
+<tr><td><code>ledka.duty(0)</code></td><td>turns the LED off</td></tr>
+<tr><td><code>sleep(0.9)</code></td><td>waits 0.9 s</td></tr>
+<tr><td><code>ledka.duty(70)</code></td><td>turns the LED on</td></tr>
+<tr><td><code>sleep(0.1)</code></td><td>waits 0.1 s, then the cycle starts again</td></tr>
+</tbody></table>
+<p><b>If the LED is too dim.</b> The value in <code>duty(70)</code> is only a small part of the maximum 1023, so the LED is weak. If you want full brightness, use <code>ledka.duty(1023)</code>. If your LED is on another pin, change the number in <code>Pin(1)</code>.</p>
+
+<h2>3&nbsp;&nbsp;Bonus: your own pattern</h2>
+<p>Example: two short blinks, one long blink and then a pause. We put the blink that repeats into a function <code>blik</code> (“blink”), and we tell it how long the LED should stay on (<code>dlzka</code> means “length”).</p>
+<pre>from machine import Pin, PWM
+from time import sleep
+
+ledka = PWM(Pin(1), duty=0, freq=5)
+
+def blik(dlzka):
+    ledka.duty(70)
+    sleep(dlzka)
+    ledka.duty(0)
+    sleep(0.2)
+
+while True:
+    blik(0.2)
+    blik(0.2)
+    blik(0.6)
+    sleep(1)</pre>
+<p>The pattern can be anything. For SOS (three short, three long, three short) just put three <code>for i in range(3):</code> loops one after another inside <code>while True</code>. Call <code>blik(0.2)</code> in the first one, <code>blik(0.6)</code> in the second and <code>blik(0.2)</code> again in the third.</p>
+
+<h2>4&nbsp;&nbsp;Most common mistakes</h2>
+<ul>
+<li>Capital and small letters matter. We write <code>from</code>, <code>import</code>, <code>while</code> in small letters and <code>Pin</code>, <code>PWM</code> in capitals.</li>
+<li>The colon after <code>while True</code> is missing.</li>
+<li>The lines inside the loop are not indented (4 spaces).</li>
+<li>The LED is connected the wrong way round, so turn it around.</li>
+<li>The pin number in the program does not match the pin where the LED is connected.</li>
+</ul>
+</body></html>

@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lesson 10 notes</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.file{font:bold 9.5pt Consolas,monospace;margin:10pt 0 0;color:#1565c0}
+pre.listing{break-inside:auto;font-size:7.8pt}
+.cmt{color:#2e7d32}
+.calc{font-family:Consolas,monospace;font-size:10pt;margin:4pt 0 4pt 14pt;line-height:1.5}
+td.c{text-align:center}
+</style></head><body>
+
+<h1>Vectors, mecanum wheels and encoders</h1>
+<div class="sub">Lesson 10 notes</div>
+
+<p>Today we reviewed how to add vectors and learned to write them with coordinates. With that we can explain why a mecanum car can drive forward, sideways and diagonally. We made a table of wheel speeds, turned motor revolutions into car speed, went through the encoder code and <b>mounted the motors and drivers in the printed model</b>.</p>
+
+<!-- ======================================================= -->
+<h2>1&nbsp;&nbsp;Wheel speed: from rpm to m/s</h2>
+<p>The wheel has a diameter of 60 mm, that is 6 cm. In one revolution the car moves forward by the <b>circumference</b> of the wheel:</p>
+<div class="calc">circumference = π · diameter = π · 6 cm = 6π cm ≈ 18.85 cm = 0.1885 m</div>
+<p>The motor speed is given in <b>rpm</b> (revolutions per minute). We get the speed of the car like this:</p>
+<div class="calc">speed [m/s] = rpm / 60 · circumference<br>
+full power: 160 rpm → 160 / 60 = 2.67 rev/s → 2.67 · 0.1885 m ≈ 0.50 m/s<br>
+100 rpm → 1.67 rev/s → 1.67 · 0.1885 m ≈ 0.31 m/s</div>
+<p>We divide by 60 because a minute has 60 seconds and we want metres per <b>second</b>.</p>
+
+<!-- ======================================================= -->
+<h2>2&nbsp;&nbsp;Vectors and writing them with coordinates</h2>
+<p>A <b>vector</b> is an arrow: it has a direction and a length. We write the move “3 to the right and 3 up” as <b>(3, 3)</b>. The first number is always x (right +, left −), the second is y (up +, down −).</p>
+<p><b>Adding vectors</b>: we add the x parts and the y parts separately. In a drawing, we attach the second arrow to the end of the first one.</p>
+<div class="calc">(5, 4) + (5, −4) = (5 + 5, 4 + (−4)) = (10, 0)</div>
+<p>The result (10, 0) means: <b>only to the right</b>. The move up and the move down cancelled each other out.</p>
+
+<div class="fig"><svg viewBox="0 0 600 230" width="560">
+<defs>
+<marker id="ab" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#1565c0"/></marker>
+<marker id="ar" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#c62828"/></marker>
+<marker id="ag" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#2e7d32"/></marker>
+<pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M18,0 L0,0 0,18" fill="none" stroke="#e0e0e0"/></pattern></defs>
+<!-- left: (3,3) -->
+<rect x="20" y="40" width="144" height="144" fill="url(#grid)" stroke="#ccc"/>
+<line x1="38" y1="166" x2="92" y2="112" stroke="#1565c0" stroke-width="3" marker-end="url(#ab)"/>
+<circle cx="38" cy="166" r="3" fill="#333"/>
+<text x="100" y="105" fill="#1565c0" font-weight="bold">(3, 3)</text>
+<text x="92" y="215" text-anchor="middle">3 right, 3 up</text>
+<!-- right: (5,4)+(5,-4) -->
+<rect x="230" y="22" width="342" height="180" fill="url(#grid)" stroke="#ccc"/>
+<line x1="248" y1="112" x2="338" y2="40" stroke="#1565c0" stroke-width="3" marker-end="url(#ab)"/>
+<line x1="338" y1="40" x2="428" y2="112" stroke="#c62828" stroke-width="3" marker-end="url(#ar)"/>
+<line x1="248" y1="112" x2="428" y2="112" stroke="#2e7d32" stroke-width="3.5" marker-end="url(#ag)"/>
+<circle cx="248" cy="112" r="3" fill="#333"/>
+<text x="268" y="70" fill="#1565c0" font-weight="bold">(5, 4)</text>
+<text x="390" y="70" fill="#c62828" font-weight="bold">(5, −4)</text>
+<text x="300" y="134" fill="#2e7d32" font-weight="bold">sum (10, 0)</text>
+<text x="400" y="222" text-anchor="middle">up and down cancel, only “to the right” is left</text>
+</svg></div>
+
+<!-- ======================================================= -->
+<h2 class="pb">3&nbsp;&nbsp;Each wheel pulls the car diagonally</h2>
+<p>A mecanum wheel has its rollers turned by 45°. So when the wheel spins, it <b>pulls the car diagonally</b>, not straight. Each wheel is therefore one diagonal vector. When it spins forward:</p>
+<table><thead><tr><th>wheel</th><th>pulls the car</th><th>vector (x, y)</th></tr></thead><tbody>
+<tr><td>FL front left</td><td>forward and right</td><td class="c">(1, 1)</td></tr>
+<tr><td>FR front right</td><td>forward and left</td><td class="c">(−1, 1)</td></tr>
+<tr><td>RL rear left</td><td>forward and left</td><td class="c">(−1, 1)</td></tr>
+<tr><td>RR rear right</td><td>forward and right</td><td class="c">(1, 1)</td></tr>
+</tbody></table>
+<p>When a wheel spins <b>backward</b>, its vector flips: (1, 1) becomes (−1, −1). When it spins more slowly, the vector is shorter (we multiply it by the speed, for example 0.5 · (1, 1) = (0.5, 0.5)). The motion of the whole car is the <b>sum of all four vectors</b>.</p>
+
+<div class="fig"><svg viewBox="0 0 640 270" width="600">
+<defs><marker id="g2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#2e7d32"/></marker>
+<marker id="b2" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#1565c0"/></marker></defs>
+<g font-size="12">
+<!-- three cars: forward, right, diagonal -->
+<g transform="translate(15,30)">
+<text x="95" y="-8" text-anchor="middle" font-weight="bold" font-size="13">forward</text>
+<rect x="55" y="20" width="80" height="120" rx="6" fill="#f5f5f5" stroke="#333"/>
+<g fill="#ddd" stroke="#333"><rect x="38" y="25" width="16" height="34"/><rect x="136" y="25" width="16" height="34"/><rect x="38" y="100" width="16" height="34"/><rect x="136" y="100" width="16" height="34"/></g>
+<g stroke="#2e7d32" stroke-width="2.5" marker-end="url(#g2)">
+<line x1="10" y1="62" x2="32" y2="40"/><line x1="180" y1="62" x2="158" y2="40"/>
+<line x1="32" y1="137" x2="10" y2="115"/><line x1="158" y1="137" x2="180" y2="115"/></g>
+<line x1="95" y1="120" x2="95" y2="35" stroke="#1565c0" stroke-width="4" marker-end="url(#b2)"/>
+<text x="95" y="170" text-anchor="middle">FL +1, FR +1, RL +1, RR +1</text>
+<text x="95" y="188" text-anchor="middle" font-family="Consolas,monospace">(1,1)+(−1,1)+(−1,1)+(1,1)</text>
+<text x="95" y="206" text-anchor="middle" font-family="Consolas,monospace" fill="#1565c0" font-weight="bold">= (0, 4)</text>
+</g>
+<g transform="translate(225,30)">
+<text x="95" y="-8" text-anchor="middle" font-weight="bold" font-size="13">right</text>
+<rect x="55" y="20" width="80" height="120" rx="6" fill="#f5f5f5" stroke="#333"/>
+<g fill="#ddd" stroke="#333"><rect x="38" y="25" width="16" height="34"/><rect x="136" y="25" width="16" height="34"/><rect x="38" y="100" width="16" height="34"/><rect x="136" y="100" width="16" height="34"/></g>
+<g stroke="#2e7d32" stroke-width="2.5" marker-end="url(#g2)">
+<line x1="10" y1="62" x2="32" y2="40"/><line x1="158" y1="40" x2="180" y2="62"/>
+<line x1="10" y1="115" x2="32" y2="137"/><line x1="158" y1="137" x2="180" y2="115"/></g>
+<line x1="60" y1="80" x2="135" y2="80" stroke="#1565c0" stroke-width="4" marker-end="url(#b2)"/>
+<text x="95" y="170" text-anchor="middle">FL +1, FR −1, RL −1, RR +1</text>
+<text x="95" y="188" text-anchor="middle" font-family="Consolas,monospace">(1,1)+(1,−1)+(1,−1)+(1,1)</text>
+<text x="95" y="206" text-anchor="middle" font-family="Consolas,monospace" fill="#1565c0" font-weight="bold">= (4, 0)</text>
+</g>
+<g transform="translate(435,30)">
+<text x="95" y="-8" text-anchor="middle" font-weight="bold" font-size="13">diagonally forward-right</text>
+<rect x="55" y="20" width="80" height="120" rx="6" fill="#f5f5f5" stroke="#333"/>
+<g fill="#ddd" stroke="#333"><rect x="38" y="25" width="16" height="34"/><rect x="136" y="25" width="16" height="34"/><rect x="38" y="100" width="16" height="34"/><rect x="136" y="100" width="16" height="34"/></g>
+<g stroke="#2e7d32" stroke-width="2.5" marker-end="url(#g2)">
+<line x1="10" y1="62" x2="32" y2="40"/><line x1="158" y1="137" x2="180" y2="115"/></g>
+<g fill="#999"><circle cx="170" cy="42" r="4"/><circle cx="20" cy="117" r="4"/></g>
+<line x1="70" y1="125" x2="125" y2="45" stroke="#1565c0" stroke-width="4" marker-end="url(#b2)"/>
+<text x="95" y="170" text-anchor="middle">FL +1, FR 0, RL 0, RR +1</text>
+<text x="95" y="188" text-anchor="middle" font-family="Consolas,monospace">(1,1)+(0,0)+(0,0)+(1,1)</text>
+<text x="95" y="206" text-anchor="middle" font-family="Consolas,monospace" fill="#1565c0" font-weight="bold">= (2, 2)</text>
+</g></g>
+</svg><div class="cap">Green arrows: where each wheel pulls. Grey dot: the wheel stands still. Blue arrow: the sum, which is where the car goes.</div></div>
+
+<p><b>Forward:</b> all four vectors have y = 1, so together y = 4. The x parts are two +1 and two −1, so they cancel. The car drives straight forward.</p>
+<p><b>Right:</b> we spin FR and RL backward, so their vectors flip to (1, −1). Now the y parts cancel and x = 4 is left. It is exactly like the example (5, 4) + (5, −4) = (10, 0).</p>
+<p><b>Diagonally:</b> we spin only FL and RR, both pull forward-right, and the sum (2, 2) goes diagonally.</p>
+
+<!-- ======================================================= -->
+<h2>4&nbsp;&nbsp;Table of wheel speeds</h2>
+<p>+1 = the wheel spins forward at full speed, −1 = backward at full speed, 0 = it stands still. The order of the wheels is FL, FR, RL, RR.</p>
+<table><thead><tr><th>car motion</th><th>FL</th><th>FR</th><th>RL</th><th>RR</th></tr></thead><tbody>
+<tr><td>forward</td><td class="c">+1</td><td class="c">+1</td><td class="c">+1</td><td class="c">+1</td></tr>
+<tr><td>backward</td><td class="c">−1</td><td class="c">−1</td><td class="c">−1</td><td class="c">−1</td></tr>
+<tr><td>right</td><td class="c">+1</td><td class="c">−1</td><td class="c">−1</td><td class="c">+1</td></tr>
+<tr><td>left</td><td class="c">−1</td><td class="c">+1</td><td class="c">+1</td><td class="c">−1</td></tr>
+<tr><td>diagonally forward-right</td><td class="c">+1</td><td class="c">0</td><td class="c">0</td><td class="c">+1</td></tr>
+</tbody></table>
+<p><b>What we noticed:</b> when we flip the signs of all the wheels, the car goes exactly the opposite way. Backward is forward with minuses, and left is right with minuses. This makes sense: we flip every vector, so their sum flips too.</p>
+<p>When we want to go slower, we multiply the whole row by the speed, for example 0.6. That is why the code uses <span class="mono">v</span> instead of 1: going right is <span class="mono">kolesa(v, -v, -v, v)</span> (<i>kolesa</i> means “wheels”).</p>
+
+<!-- ======================================================= -->
+<h2 class="pb">5&nbsp;&nbsp;A driving program without encoders</h2>
+<p>The encoders are not connected yet, so here is a program that does not need them. Upload <span class="mono">config.py</span>, <span class="mono">motor.py</span> and <span class="mono">jazda_bez_enkoderov.py</span> to the ESP32 and run it in Thonny (F5). First put the car on a small box, so the wheels are in the air, and check that every wheel spins as in the table. If one spins the wrong way, set its <span class="mono">MOTOR_INVERT</span> to <span class="mono">True</span> in <span class="mono">config.py</span>.</p>
+<!--CODE:esp32/car/jazda_bez_enkoderov.py-->
+
+<!-- ======================================================= -->
+<h2 class="pb">6&nbsp;&nbsp;The encoder code</h2>
+<p><b>Tick:</b> there is a magnet on the motor shaft and a sensor next to it. Each time the shaft turns a bit, the sensor output switches from 0 to 1, and that is one tick. The motor gives 8 ticks per revolution and the gearbox slows it down 120 times, so <b>one revolution of the wheel = 960 ticks</b>.</p>
+<p><b>Interrupt (a doorbell):</b> ticks come up to 2,500 times per second, and the program could not keep checking for them all the time. So we tell the ESP32: “every time pin A goes from 0 to 1, call this small function right away”. The function just adds 1 to a counter. It works like a doorbell: you don't have to keep looking whether someone has come, the bell tells you.</p>
+<p><b>From ticks to speed</b> (the <span class="mono">update</span> function):</p>
+<div class="calc">400 ticks came in 0.25 s → 400 / 0.25 = 1600 ticks/s<br>
+1600 / 960 = 1.67 revolutions per second → · 60 = 100 rpm<br>
+1.67 · 0.1885 m = 0.31 m/s<br>
+distance: 9600 ticks = 10 revolutions = 10 · 0.1885 m = 1.885 m</div>
+<p><b>Direction:</b> one sensor cannot tell whether the wheel spins forward or backward. So the motor tells it the direction: when we spin it backward, every tick is subtracted.</p>
+<!--CODE:esp32/car/encoder.py-->
+
+<!-- ======================================================= -->
+<h2 class="pb">7&nbsp;&nbsp;Homework: connecting the encoders</h2>
+<p>The motors and drivers are wired in the car. Now we need to connect the encoders, so we can measure the speed of each wheel. The pins are in <span class="mono">config.py</span>, in <span class="mono">ENCODER_PINS</span>.</p>
+
+<h3>Encoder pins on the motor</h3>
+<table><thead><tr><th>motor pin</th><th>what it is</th><th>where we connect it</th></tr></thead><tbody>
+<tr><td>VCC</td><td>encoder power</td><td>5 V</td></tr>
+<tr><td>GND</td><td>encoder ground</td><td>GND (common ground with the ESP32)</td></tr>
+<tr><td>A</td><td>output of sensor A (ticks)</td><td>through a divider to the ESP32 pin from the table below</td></tr>
+<tr><td>B</td><td>output of sensor B</td><td>not connected in the car for now</td></tr>
+</tbody></table>
+<p><b>Careful:</b> DFRobot says that the pin order in their picture is wrong. Always read the labels right on the motor's circuit board.</p>
+
+<h3>Which encoder goes to which pin</h3>
+<table><thead><tr><th>wheel</th><th>encoder A → ESP32 pin</th><th>motor (to check)</th></tr></thead><tbody>
+<tr><td>FL front left</td><td class="c"><b>GPIO 21</b></td><td>GPIO 25, 26</td></tr>
+<tr><td>FR front right</td><td class="c"><b>GPIO 22</b></td><td>GPIO 27, 13</td></tr>
+<tr><td>RL rear left</td><td class="c"><b>GPIO 5</b></td><td>GPIO 32, 33</td></tr>
+<tr><td>RR rear right</td><td class="c"><b>GPIO 15</b></td><td>GPIO 4, 16</td></tr>
+</tbody></table>
+
+<h3>A voltage divider for each encoder</h3>
+<p>An encoder powered from 5 V gives 5 V on its output, but an ESP32 pin can only take 3.3 V. So every A output goes through a divider, just like ECHO on the sonar:</p>
+<pre>encoder A ── 1 kΩ ──┬── ESP32 pin
+                     │
+                    2 kΩ
+                     │
+                    GND</pre>
+<div class="calc">voltage on the pin = 5 V · 2 kΩ / (1 kΩ + 2 kΩ) = 3.3 V</div>
+<p>For four encoders you need 4 resistors of 1 kΩ and 4 resistors of 2 kΩ.</p>
+
+<h3>Task</h3>
+<ol>
+<li>Connect the encoder of one wheel (for example FL) as in the tables: VCC, GND, A through a divider to GPIO 21.</li>
+<li>Before switching on, check with a multimeter that there is no short circuit between 5 V and GND.</li>
+<li>Upload <span class="mono">config.py</span>, <span class="mono">motor.py</span>, <span class="mono">encoder.py</span> to the ESP32 and try this in Thonny:
+<pre>from encoder import Encoder
+e = Encoder(21)
+<span class="cmt"># turn the wheel by hand and then type:</span>
+e.count</pre>
+After one revolution of the wheel, the number should be about 960.</li>
+<li>When it works, connect the other three wheels the same way.</li>
+</ol>
+
+</body></html>

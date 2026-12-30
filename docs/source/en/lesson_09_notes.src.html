@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lesson 9 Notes</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.file{font:bold 9.5pt Consolas,monospace;margin:10pt 0 0;color:#1565c0}
+pre.listing{break-inside:auto;font-size:7.8pt}
+.cmt{color:#2e7d32}
+.calc{font-family:Consolas,monospace;font-size:10pt;margin:4pt 0 4pt 14pt;line-height:1.5}
+.small{font-size:9.5pt;color:#444}
+</style></head><body>
+
+<h1>Sonar in Code, the L298N Driver and GitHub</h1>
+<div class="sub">Lesson 9 notes</div>
+
+<p>Today we went through all of the sonar code line by line, read the datasheet of the L298N driver, repeated Ohm's law, learned what GitHub is, and ran the radar on the computer. At the end there is a guide on how to put MicroPython on a new ESP32, and the homework.</p>
+
+<!-- ======================================================= -->
+<h2>1&nbsp;&nbsp;Sonar: what happens when we measure</h2>
+<p>A sonar works like a bat. It sends out a sound that we cannot hear (40 kHz), the sound bounces off an obstacle and comes back. The sonar measures <b>how long</b> this took. From the time we calculate the distance, because we know how fast sound travels.</p>
+<div class="fig"><svg viewBox="0 0 620 150" width="580">
+<defs><marker id="a1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1565c0"/></marker>
+<marker id="a2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#2e7d32"/></marker></defs>
+<rect x="10" y="40" width="90" height="60" rx="5" fill="#e3f2fd" stroke="#1565c0"/>
+<circle cx="38" cy="70" r="15" fill="#fff" stroke="#333"/><circle cx="72" cy="70" r="15" fill="#fff" stroke="#333"/>
+<text x="55" y="118" text-anchor="middle">sonar</text>
+<rect x="520" y="20" width="20" height="110" fill="#bbb" stroke="#333"/><text x="530" y="145" text-anchor="middle">wall</text>
+<line x1="100" y1="58" x2="515" y2="58" stroke="#1565c0" stroke-width="2.5" marker-end="url(#a1)"/>
+<text x="300" y="50" text-anchor="middle" fill="#1565c0">the sound flies there</text>
+<line x1="515" y1="84" x2="104" y2="84" stroke="#2e7d32" stroke-width="2.5" marker-end="url(#a2)"/>
+<text x="300" y="104" text-anchor="middle" fill="#2e7d32">the echo flies back</text>
+</svg></div>
+<div class="calc">distance = time · speed of sound / 2<br>
+speed of sound = 343 m/s = 0.0343 cm per microsecond<br>
+example: ECHO lasted 1166 µs → 1166 · 0.0343 / 2 = 20 cm</div>
+<p><b>Why do we divide by two?</b> The sound travels the path twice: to the wall and back. We only want the distance to the wall.</p>
+
+<h3>The two wires the ESP32 uses to talk to the sonar</h3>
+<table><thead><tr><th>sonar pin</th><th>direction</th><th>what it does</th></tr></thead><tbody>
+<tr><td>TRIG</td><td>ESP32 → sonar</td><td>a 10 µs long pulse tells the sonar “beep now”</td></tr>
+<tr><td>ECHO</td><td>sonar → ESP32</td><td>stays on exactly as long as it takes for the echo to return</td></tr>
+<tr><td>VCC, GND</td><td></td><td>5 V power</td></tr>
+</tbody></table>
+
+<h2>2&nbsp;&nbsp;The sonar code line by line</h2>
+<p>This is the whole program that runs on the ESP32. The comments (green, after the # sign) explain each line. They are written in Slovak. The most important places are explained below the program.</p>
+<!--CODE:esp32/sonar_radar/main.py-->
+
+<h3>Why it works: the main ideas</h3>
+<p><b>Settings at the top.</b> All the numbers we might want to change (pins, step, waiting) are at the start, as variables with capital letters. When you connect the sonar to a different pin, you change one line instead of searching the whole program.</p>
+<p><b>Servo and PWM.</b> A servo does not listen to the “voltage”, but to the <b>length of the pulse</b>. Every 20 ms it gets a pulse, and it turns according to how long the pulse is. The function <span class="mono">set_angle</span> converts an angle to a duty along a straight line: 0° is 26, 180° is 128, and everything in between lies on the line between them.</p>
+<div class="calc">duty = 26 + (128 − 26) · angle / 180<br>angle 90° → 26 + 102 · 0.5 = 77</div>
+<p><b>Measuring in three steps.</b> <span class="mono">measure_cm</span> (1) beeps through TRIG, (2) measures how long ECHO was on, (3) converts the time to centimetres. <span class="mono">time_pulse_us</span> waits at most 30 ms. When nothing comes back, it returns a negative number and we return −1, which means “I see nothing”. Not 0, because 0 cm would mean that the obstacle is right at the sensor.</p>
+<p><b>Waiting for the servo.</b> The servo needs time to reach the new angle. If we measured right away, the sonar would still be looking somewhere else and the dots on the radar would be shifted. That is why <span class="mono">SETTLE_MS = 40</span>.</p>
+<p><b>There and back.</b> The first loop goes 0, 2, 4 … 180. <span class="mono">range(0, 181, 2)</span> ends at 181, because <span class="mono">range</span> does not include the last number. The second loop goes back 178, 176 … 2, so that we do not measure the end angles 0 and 180 twice in a row.</p>
+<p><b>How the ESP32 talks to the computer.</b> Each measurement is one line of text sent with <span class="mono">print()</span>, for example <span class="mono">90,42.5</span> or <span class="mono">92,-1</span>. It goes through the USB cable into the computer. The program on the PC reads line after line, splits each one at the comma into an angle and a distance, and draws a dot. It ignores lines that cannot be split into two numbers (for example <span class="mono"># sonar start</span>).</p>
+
+<!-- ======================================================= -->
+<h2 class="pb">3&nbsp;&nbsp;The L298N driver: what the datasheet told us</h2>
+<p>A pin of the ESP32 gives only a small current (milliamps) and 3.3 V. A motor needs hundreds of milliamps and 6 V. The driver is an “amplifier”: the ESP32 gives it weak commands, and following them it lets a strong current from a battery or power supply into the motor.</p>
+
+<div class="fig"><svg viewBox="0 0 560 300" width="560">
+<rect x="130" y="30" width="300" height="230" rx="8" fill="#ffebee" stroke="#c62828" stroke-width="1.5"/>
+<text x="280" y="60" text-anchor="middle" font-weight="bold">L298N module</text>
+<rect x="225" y="80" width="110" height="60" rx="4" fill="#333"/><text x="280" y="115" text-anchor="middle" fill="#fff">L298N chip</text>
+<rect x="160" y="160" width="60" height="28" rx="3" fill="#fff" stroke="#333"/><text x="190" y="179" text-anchor="middle" font-size="11">regulator</text>
+<rect x="230" y="166" width="38" height="16" rx="2" fill="#1565c0"/><text x="249" y="200" text-anchor="middle" font-size="10">5V jumper</text>
+<!-- motor terminals -->
+<rect x="95" y="90" width="35" height="60" fill="#2e7d32"/><text x="85" y="110" text-anchor="end">OUT1</text><text x="85" y="135" text-anchor="end">OUT2</text>
+<text x="40" y="170" text-anchor="middle" font-weight="bold">motor A</text>
+<rect x="430" y="90" width="35" height="60" fill="#2e7d32"/><text x="475" y="110">OUT3</text><text x="475" y="135">OUT4</text>
+<text x="515" y="170" text-anchor="middle" font-weight="bold">motor B</text>
+<!-- power terminal -->
+<rect x="150" y="260" width="105" height="26" fill="#2e7d32"/>
+<text x="168" y="279" fill="#fff" font-size="11">+12V</text><text x="203" y="279" fill="#fff" font-size="11">GND</text><text x="233" y="279" fill="#fff" font-size="11">+5V</text>
+<!-- header -->
+<g font-size="10.5" text-anchor="middle">
+<rect x="268" y="262" width="174" height="20" fill="#fff" stroke="#333"/>
+<text x="283" y="276">ENA</text><text x="311" y="276">IN1</text><text x="339" y="276">IN2</text><text x="367" y="276">IN3</text><text x="395" y="276">IN4</text><text x="425" y="276">ENB</text></g>
+</svg><div class="cap">Layout of the terminals on the L298N module. Different modules may differ a little, so always check the labels on the board.</div></div>
+
+<table><thead><tr><th>terminal / pin</th><th>what it is</th></tr></thead><tbody>
+<tr><td>+12V</td><td>power for the motors (we use a power supply, later a battery). In spite of the label it does not have to be exactly 12 V; we give it about 8 V.</td></tr>
+<tr><td>GND</td><td>ground. It must also be connected to the ground of the ESP32, otherwise the driver does not understand the commands.</td></tr>
+<tr><td>+5V</td><td>output of the regulator on the module (when the jumper is on). We do not use it yet.</td></tr>
+<tr><td>OUT1, OUT2</td><td>motor A</td></tr>
+<tr><td>OUT3, OUT4</td><td>motor B. <b>So one driver controls two motors.</b> The car has four, so it needs two drivers.</td></tr>
+<tr><td>IN1, IN2</td><td>commands for motor A from the ESP32: which direction and how fast</td></tr>
+<tr><td>IN3, IN4</td><td>commands for motor B</td></tr>
+<tr><td>ENA, ENB</td><td>“enable” for motor A and B. When a jumper is on them, the motor is always enabled and we control the speed with the IN pins.</td></tr>
+</tbody></table>
+
+<h3>How the IN pins set the direction</h3>
+<table><thead><tr><th>IN1</th><th>IN2</th><th>motor A</th></tr></thead><tbody>
+<tr><td>1 (or PWM)</td><td>0</td><td>turns one way (speed set by PWM)</td></tr>
+<tr><td>0</td><td>1 (or PWM)</td><td>turns the other way</td></tr>
+<tr><td>0</td><td>0</td><td>stands still</td></tr>
+</tbody></table>
+<p>Inside the chip there is a so-called H-bridge: four switches that can connect plus and minus to the motor in one direction or the opposite one. That is why the motor can turn both ways.</p>
+
+<h3>The voltage regulator</h3>
+<p>On the module there is a small regulator that makes 5 V out of the voltage on the +12V terminal. The logic of the chip (the part that “listens” to the IN pins) needs these 5 V. When the 5V jumper is on, the regulator works by itself and we do not have to connect anything. With a voltage higher than 12 V you remove the jumper and supply the 5 V from outside, so the regulator does not overheat. With our 8 V the jumper stays on.</p>
+
+<h3>Numbers from the datasheet worth remembering</h3>
+<ul>
+<li>One channel can handle about <b>2 A</b> continuously. When our motor gets stuck, it draws up to 2.8 A, so the motor must not stay stuck for long.</li>
+<li>The chip “takes” part of the voltage for itself, about <b>2 V</b>. When we put 8 V on +12V, the motor gets about 6 V, and that is exactly the voltage our motor is built for.</li>
+<li>With a large current the chip heats up, which is why it has a heat sink.</li>
+</ul>
+
+<!-- ======================================================= -->
+<h2>4&nbsp;&nbsp;Revision: Ohm's law</h2>
+<div class="calc">U = R · I &nbsp;&nbsp;&nbsp;&nbsp; voltage [V] = resistance [Ω] · current [A]<br>
+I = U / R &nbsp;&nbsp;&nbsp;&nbsp; R = U / I</div>
+<p><b>Example 1, a resistor for an LED.</b> The pin gives 3.3 V, the LED takes 2 V, we want 10 mA. That leaves 3.3 − 2 = 1.3 V on the resistor.</p>
+<div class="calc">R = U / I = 1.3 V / 0.010 A = 130 Ω → we take the next bigger one, e.g. 150 Ω</div>
+<p><b>Example 2, a divider for ECHO.</b> The sonar puts 5 V on ECHO, but the ESP32 can only handle 3.3 V. Two resistors in a row (1 kΩ and 2 kΩ) split the voltage in the ratio of their resistances:</p>
+<div class="calc">current through the divider: I = 5 V / (1000 + 2000) Ω ≈ 1.7 mA<br>
+voltage on the 2 kΩ: U = 2000 · 0.0017 ≈ 3.3 V &nbsp;→ this goes to the ESP32</div>
+<p><b>Example 3, the motor.</b> A motor draws about 0.4 A while driving. Four motors draw 1.6 A. That is why we cannot power them from the ESP32, and we need a driver and a separate power supply.</p>
+
+<!-- ======================================================= -->
+<h2 class="pb">5&nbsp;&nbsp;Git and GitHub</h2>
+<p><b>Git</b> is a program that remembers the whole history of a project. Every time you finish a piece of work, you save a “photo” of all the files, which is called a <b>commit</b>. You can go back to any of them at any time, and you can see who changed what, when and why.</p>
+<p><b>GitHub</b> is a website where this history is stored online. What is it good for:</p>
+<ul>
+<li><b>History:</b> nothing gets lost. When you break something, you go back to a working version.</li>
+<li><b>Teamwork:</b> several people work on the same project, each on their own computer, and the changes are joined together.</li>
+<li><b>Backup and sharing:</b> the project is available from anywhere. Ours is at <span class="mono">github.com/ProgramHamza/omnicar</span>.</li>
+</ul>
+<p><b>Watch out:</b> never put passwords or keys into a repository. Once something is on GitHub, everyone who has access can see it.</p>
+
+<h3>A new repository</h3>
+<ol>
+<li>On github.com: <b>New repository</b>, type a name, <b>Create repository</b>.</li>
+<li>In the project folder on your computer:</li>
+</ol>
+<pre>git init                                      <span class="cmt"># turns the folder into a git repository</span>
+git add .                                     <span class="cmt"># add all files to the next "photo"</span>
+git commit -m "first commit"                  <span class="cmt"># save the photo with a message</span>
+git branch -M main                            <span class="cmt"># the main branch will be called main</span>
+git remote add origin https://github.com/NAME/REPO.git   <span class="cmt"># where to send it</span>
+git push -u origin main                       <span class="cmt"># send it to GitHub</span></pre>
+<p>If you have never used git before, you have to tell it once who you are:</p>
+<pre>git config --global user.name "Your Name"
+git config --global user.email "your@email"</pre>
+
+<h3>Cloning our project and everyday work</h3>
+<pre>git clone https://github.com/ProgramHamza/omnicar.git   <span class="cmt"># download project + history</span>
+cd omnicar                                    <span class="cmt"># go into the folder</span>
+
+git pull                                      <span class="cmt"># get what others added (always at the start!)</span>
+<span class="cmt"># ... you work, you change files ...</span>
+git status                                    <span class="cmt"># what did I change?</span>
+git add esp32/sonar_radar/main.py             <span class="cmt"># this file will go into the commit</span>
+git commit -m "sonar: faster turning"         <span class="cmt"># a photo with a message</span>
+git push                                      <span class="cmt"># send it to GitHub</span>
+git log --oneline                             <span class="cmt"># list of commits, the history</span></pre>
+<p><b>A good commit message</b> says <b>what</b> you changed and <b>why</b>: “sonar: STEP 5 to make the radar faster”, not “change” or “asdf”.</p>
+
+<!-- ======================================================= -->
+<h2>6&nbsp;&nbsp;How to run the radar</h2>
+<h3>Wiring</h3>
+<table><thead><tr><th>from</th><th>to</th></tr></thead><tbody>
+<tr><td>sonar VCC, GND</td><td>5 V (pin VIN or 5V on the ESP32), GND</td></tr>
+<tr><td>sonar TRIG</td><td>GPIO 19</td></tr>
+<tr><td>sonar ECHO</td><td>through 1 kΩ to GPIO 34, and from GPIO 34 through 2 kΩ to GND (divider)</td></tr>
+<tr><td>servo brown, red</td><td>GND, 5 V</td></tr>
+<tr><td>servo orange</td><td>GPIO 17</td></tr>
+</tbody></table>
+<h3>Step by step</h3>
+<ol>
+<li>Connect the ESP32 to the computer with a USB cable and open Thonny.</li>
+<li>Open <span class="mono">esp32/sonar_radar/main.py</span>, then <b>File → Save as… → MicroPython device</b> and save it exactly as <span class="mono">main.py</span>. The ESP32 runs a file with this name by itself every time it is switched on.</li>
+<li>Press the reset button (EN) on the ESP32. The servo turns to the middle and starts sweeping. In Thonny you see lines like <span class="mono">90,42.5</span>.</li>
+<li><b>Close Thonny.</b> Only one program at a time can have the USB port open. If Thonny stayed open, the radar would say that the port is busy.</li>
+<li>In a terminal in the <span class="mono">omnicar</span> folder, install the libraries (the first time):<br><span class="mono">pip install -r pc/requirements.txt</span></li>
+<li>Start the radar: <span class="mono">python pc/sonar_radar/sonar_pc.py</span>. The program finds the port of the ESP32 by itself. If it does not, type it in: <span class="mono">python pc/sonar_radar/sonar_pc.py COM5</span> (you find the port number in Device Manager).</li>
+<li>Keys: <b>+</b> and <b>−</b> change the range, <b>C</b> clears the dots, <b>Esc</b> quits. Without an ESP32 you can try the radar with made-up data: <span class="mono">python pc/sonar_radar/sonar_pc.py --demo</span>.</li>
+</ol>
+
+<!-- ======================================================= -->
+<h2 class="pb">7&nbsp;&nbsp;Guide: MicroPython on a new ESP32 with Thonny</h2>
+<p>A new ESP32 from the shop does not have MicroPython. You have to upload (“flash”) it once. Thonny can do that itself. You need: Thonny installed.</p>
+<ol>
+<li><b>Cable.</b> Connect the ESP32 with a USB cable that transfers data. Some cables can only charge, and with them the computer will not see the board.</li>
+<li><b>Driver.</b> In Windows open Device Manager, the section <b>Ports (COM &amp; LPT)</b>. There should be something like “Silicon Labs CP210x (COM5)” or “USB-SERIAL CH340 (COM5)”. Remember the COM number. If there is nothing, install the driver for the chip on your board (CP210x from Silicon Labs, or CH340).</li>
+<li><b>Set up Thonny.</b> In the menu <b>Tools → Options…</b>, tab <b>Interpreter</b>. At the top choose <b>MicroPython (ESP32)</b>, and below it the port (for example COM5).</li>
+<li><b>Installation.</b> At the bottom right click <b>Install or update MicroPython (esptool)</b>. In the window choose:
+<ul>
+<li>Target port: your COM port,</li>
+<li>MicroPython family: <b>ESP32</b>,</li>
+<li>variant: <b>Espressif • ESP32 / WROOM</b> (the common ESP32 DevKit board; for ESP32-S3 or C3 boards choose their variant),</li>
+<li>version: the newest one offered.</li>
+</ul>
+Click <b>Install</b> and wait until <b>Done!</b> appears. It takes about a minute.</li>
+<li><b>If it cannot connect</b> (“Failed to connect”): try again and, while it is connecting, hold the <b>BOOT</b> button on the board. Let go when the writing starts.</li>
+<li><b>Check.</b> Close the window, click <b>OK</b> and press <b>Stop</b> (the red button) in Thonny. In the Shell window at the bottom you should see a line with “MicroPython v1…” and the prompt <span class="mono">&gt;&gt;&gt;</span>.</li>
+<li><b>First test.</b> Type <span class="mono">print("hello")</span> into the Shell and press Enter. Then try the LED on the board (on many boards it is on pin 2):
+<pre>from machine import Pin
+Pin(2, Pin.OUT).value(1)     <span class="cmt"># the LED lights up, value(0) turns it off</span></pre></li>
+<li><b>Saving programs.</b> <b>File → Save as… → MicroPython device</b>. The file <span class="mono">main.py</span> runs by itself after power-on, you run the others from Thonny (F5).</li>
+</ol>
+
+<!-- ======================================================= -->
+<h2>8&nbsp;&nbsp;Homework</h2>
+
+<h3>A. Play with the sonar</h3>
+<ol>
+<li><b>How accurate is the sonar?</b> Put a book in front of the sonar at a distance of 10, 20, 30, 50 and 100 cm (measure with a tape measure). For each one, write down what the sonar measured. Make a table and calculate the difference. Where is the sonar most accurate? What happens with a soft thing, for example a pillow or a sweater, and what with a book turned at an angle?</li>
+<li><b>A faster or a denser radar.</b> In <span class="mono">main.py</span> change <span class="mono">STEP</span> to 5 and then to 1. What changes on the radar? Try lowering <span class="mono">SETTLE_MS</span> to 10. What goes wrong and why?</li>
+<li><b>Parking sensor.</b> A new program (no servo needed, the sonar looks straight ahead): when an obstacle is closer than 30 cm, an LED blinks, and the closer it is, the faster it blinks. Below 10 cm it stays on. Hint: calculate the waiting time between turning the LED on and off from the distance.</li>
+<li><b>The radar shows the closest thing.</b> In <span class="mono">main.py</span>, during one sweep remember the smallest distance and the angle where it was. After the sweep turn the servo to that angle and leave it there for 1 second. This way the sensor “points a finger” at the closest thing.</li>
+<li><b>On the PC:</b> in <span class="mono">sonar_pc.py</span> find where the colour of the dots (RED) is set, and change it. Bonus: make closer dots red and farther ones yellow.</li>
+</ol>
+
+<h3>B. CAD</h3>
+<ol>
+<li><b>Measure the sonar.</b> With a caliper measure the sonar board: width, height, diameter of both “eyes” (transmitter and receiver), the <b>distance between the centres of the eyes</b> and the position of the screw holes. Draw it on paper with the dimensions.</li>
+<li><b>Draw a sonar holder</b> in Onshape: a plate with two openings for the eyes and two screw holes. Make the openings 0.3 to 0.5 mm bigger than the eyes, because the printer prints holes a bit smaller. Set up the dimensions you might want to change (eye spacing, tolerance) as variables.</li>
+<li><b>Compare</b> your holder with the ones in our model (<span class="mono">cad/omnicar_v4/print/sonar_holder_front.stl</span>). What is different? What would you do better?</li>
+<li><b>Bonus:</b> draw a small box for the sonar and the servo that can stand on a table, so the radar does not have to lie around loose.</li>
+</ol>
+
+<h3>C. GitHub</h3>
+<ol>
+<li>Clone the <span class="mono">omnicar</span> repository to your computer.</li>
+<li>Create a folder <span class="mono">homework/</span> and put into it your parking sensor program and a photo or STL of your holder.</li>
+<li>Make a commit with a good message and send it to GitHub (<span class="mono">git add</span>, <span class="mono">git commit</span>, <span class="mono">git push</span>). In the next lesson we will look at it in the history on GitHub.</li>
+</ol>
+
+</body></html>

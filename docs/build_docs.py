@@ -1,6 +1,6 @@
 # build_docs.py - poskladá PDF z HTML zdrojov.
 #   python docs/build_docs.py
-# Verejné poznámky: docs/source -> docs/.  Plány budúcich hodín sú v priečinku ucitel/,
+# Verejné poznámky: docs/source/sk -> docs/sk, docs/source/en -> docs/en.  Plány budúcich hodín sú v priečinku ucitel/,
 # ktorý nie je na GitHube (.gitignore); keď ho máš, postaví sa aj on.
 # Návod (navod_auto) si kód berie priamo z esp32/car a pc/car_tools, takže výpisy v PDF
 # sú vždy presne to, čo je v repozitári. Obrázok pohybov kolies počíta mecanum.mix().
@@ -19,16 +19,28 @@ PRIVATE = ROOT / "ucitel"
 CODE_DIRS = [ROOT / "esp32" / "car", ROOT / "pc" / "car_tools"]
 EDGE = Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe")
 
-PDFS = [  # (priečinok, zdroj, výsledné PDF)
-    (DOCS, "poznamky_8.html", "08_sonar_a_stepper.pdf"),
-    (DOCS, "poznamky_9.src.html", "09_sonar_driver_github.pdf"),
-    (DOCS, "poznamky_10.src.html", "10_vektory_mecanum_enkodery.pdf"),
-    (PRIVATE, "plan_9_10.html", "09_10_plan_hodin_povodny.pdf"),
-    (PRIVATE, "plan_9_novy.html", "09_hodina_plan.pdf"),
-    (PRIVATE, "navod_auto.src.html", "09_13_auto_mecanum_navod.pdf"),
-    (PRIVATE, "plan_10_11.html", "10_11_plan_hodin.pdf"),
-    (PRIVATE, "plan_11_12.html", "11_12_plan_hodin.pdf"),
-    (PRIVATE, "mecanum_vysvetlenie.src.html", "mecanum_a_motor_vysvetlenie.pdf"),
+SK, EN = DOCS / "sk", DOCS / "en"
+PDFS = [  # (kam PDF, priečinok so zdrojom, zdroj, výsledné PDF)
+    (SK, DOCS / "source" / "sk", "poznamky_8.html", "08_sonar_a_stepper.pdf"),
+    (SK, DOCS / "source" / "sk", "poznamky_9.src.html", "09_sonar_driver_github.pdf"),
+    (SK, DOCS / "source" / "sk", "poznamky_10.src.html", "10_vektory_mecanum_enkodery.pdf"),
+    (EN, DOCS / "source" / "en", "lesson_01_02_electricity.html", "01_02_electricity_magnetism_vectors.pdf"),
+    (EN, DOCS / "source" / "en", "lesson_01_02_short_notes.html", "01_02_electricity_short_notes.pdf"),
+    (EN, DOCS / "source" / "en", "lesson_03_notes.html", "03_esp32_micropython_notes.pdf"),
+    (EN, DOCS / "source" / "en", "lesson_03_solution.html", "03_homework_solution.pdf"),
+    (EN, DOCS / "source" / "en", "lesson_04_notes.html", "04_pwm_cad_notes.pdf"),
+    (EN, DOCS / "source" / "en", "lesson_05_plan.html", "05_lesson_plan_motors_cad.pdf"),
+    (EN, DOCS / "source" / "en", "lesson_06_notes.html", "06_navigation_design_sonar.pdf"),
+    (EN, DOCS / "source" / "en", "lesson_07_notes.html", "07_motors_encoders.pdf"),
+    (EN, DOCS / "source" / "en", "lesson_08_notes.html", "08_sonar_and_stepper.pdf"),
+    (EN, DOCS / "source" / "en", "lesson_09_notes.src.html", "09_sonar_driver_github.pdf"),
+    (EN, DOCS / "source" / "en", "lesson_10_notes.src.html", "10_vectors_mecanum_encoders.pdf"),
+    (PRIVATE, PRIVATE / "source", "plan_9_10.html", "09_10_plan_hodin_povodny.pdf"),
+    (PRIVATE, PRIVATE / "source", "plan_9_novy.html", "09_hodina_plan.pdf"),
+    (PRIVATE, PRIVATE / "source", "navod_auto.src.html", "09_13_auto_mecanum_navod.pdf"),
+    (PRIVATE, PRIVATE / "source", "plan_10_11.html", "10_11_plan_hodin.pdf"),
+    (PRIVATE, PRIVATE / "source", "plan_11_12.html", "11_12_plan_hodin.pdf"),
+    (PRIVATE, PRIVATE / "source", "mecanum_vysvetlenie.src.html", "mecanum_a_motor_vysvetlenie.pdf"),
 ]
 
 sys.path.insert(0, str(CODE_DIRS[0]))
@@ -114,10 +126,21 @@ def print_pdf(page: Path, pdf: Path) -> None:
 
 
 if __name__ == "__main__":
-    for folder, src_name, pdf_name in PDFS:
-        src = folder / "source" / src_name
+    # python docs/build_docs.py            = všetko
+    # python docs/build_docs.py 04 en      = len PDF, ktorých meno obsahuje "04" a cesta "en"
+    wanted = sys.argv[1:]
+    for out_dir, src_dir, src_name, pdf_name in PDFS:
+        target = out_dir / pdf_name
+        # "sk"/"en" = priečinok, ostatné = časť mena PDF ("en" by inak sedelo aj na "enkodery")
+        if wanted and not all(out_dir.name == w if w in ("sk", "en") else w in pdf_name for w in wanted):
+            continue
+        src = src_dir / src_name
         if not src.exists():
             print("preskakujem (nie je tu):", src.relative_to(ROOT))
             continue
-        print_pdf(render(src), folder / pdf_name)
-        print("hotovo:", (folder / pdf_name).relative_to(ROOT))
+        out_dir.mkdir(exist_ok=True)
+        page = render(src)
+        print_pdf(page, target)
+        if page != src:
+            page.unlink()                # dočasné HTML s doplneným kódom netreba
+        print("hotovo:", target.relative_to(ROOT))

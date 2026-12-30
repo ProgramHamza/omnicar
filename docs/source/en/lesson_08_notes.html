@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lesson 8 notes</title>
+<link rel="stylesheet" href="style.css"></head><body>
+
+<h1>Sonar, stepper motors and shapes in CAD</h1>
+<div class="sub">Lesson 8 notes</div>
+
+<h2>1&nbsp;&nbsp;Review: motor, encoder and driver</h2>
+<p>Last lesson we learned that every wheel of the robot has three helpers. Each one does a different job.</p>
+
+<div class="fig">
+<svg viewBox="0 0 640 195" width="620" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ar" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#333"/></marker></defs>
+<rect x="255" y="4" width="120" height="34" rx="4" fill="#fff3cd" stroke="#b58900"/><text x="315" y="26" text-anchor="middle">battery</text>
+<line x1="315" y1="38" x2="315" y2="62" stroke="#333" stroke-width="2" marker-end="url(#ar)"/>
+<text x="323" y="55" font-size="11">current</text>
+<rect x="20" y="62" width="130" height="70" rx="6" fill="#e3f2fd" stroke="#1565c0" stroke-width="1.5"/>
+<text x="85" y="92" text-anchor="middle" font-weight="bold">ESP32</text><text x="85" y="112" text-anchor="middle">brain</text>
+<rect x="240" y="62" width="150" height="70" rx="6" fill="#ffe0b2" stroke="#e67e00" stroke-width="1.5"/>
+<text x="315" y="92" text-anchor="middle" font-weight="bold">driver</text><text x="315" y="112" text-anchor="middle">muscles</text>
+<rect x="480" y="12" width="140" height="60" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/>
+<text x="550" y="38" text-anchor="middle" font-weight="bold">motor</text><text x="550" y="56" text-anchor="middle">turns the wheel</text>
+<rect x="480" y="100" width="140" height="60" rx="6" fill="#f3e5f5" stroke="#7b1fa2" stroke-width="1.5"/>
+<text x="550" y="126" text-anchor="middle" font-weight="bold">encoder</text><text x="550" y="144" text-anchor="middle">senses</text>
+<line x1="150" y1="97" x2="240" y2="97" stroke="#333" stroke-width="2" marker-end="url(#ar)"/>
+<text x="195" y="88" text-anchor="middle" font-size="11">EN, IN1, IN2</text>
+<line x1="390" y1="85" x2="480" y2="55" stroke="#333" stroke-width="2" marker-end="url(#ar)"/>
+<text x="448" y="88" text-anchor="middle" font-size="11">OUT1, OUT2</text>
+<path d="M480,140 H85 V132" fill="none" stroke="#7b1fa2" stroke-width="2" marker-end="url(#ar)"/>
+<text x="290" y="160" text-anchor="middle" font-size="11" fill="#7b1fa2">pulses A, B (through a voltage divider)</text>
+</svg>
+<div class="cap">The ESP32 decides, the driver sends current into the motor, and the encoder tells what the motor is doing right now.</div>
+</div>
+
+<table><thead><tr><th>part</th><th>like in a human</th><th>what it does</th></tr></thead><tbody>
+<tr><td>ESP32</td><td>brain</td><td>decides what should happen</td></tr>
+<tr><td>driver</td><td>muscles</td><td>sends a strong current from the battery into the motor</td></tr>
+<tr><td>motor</td><td>leg</td><td>turns the wheel</td></tr>
+<tr><td>encoder</td><td>senses</td><td>measures how the motor is turning</td></tr>
+</tbody></table>
+
+<p><b>Why don't we connect the motor straight to the ESP32?</b> The ESP32 can give only a small current, but the motor needs much more. That is why there is a driver between them. The ESP32 only tells it what to do, and the driver lets a strong current flow from the battery into the motor.</p>
+<p><b>How it is wired:</b></p>
+<ul>
+<li>the motor (pins 1 and 2) goes to the outputs of the driver, which is powered by the battery,</li>
+<li>the ESP32 sends signals to the driver: <b>EN</b> (how fast the motor should turn) and <b>IN1, IN2</b> (in which direction),</li>
+<li>the encoder (pins 3 and 4) sends pulses to the ESP32. They go through a <b>voltage divider</b>, because the encoder gives 5 V and the ESP32 can only take 3.3 V,</li>
+<li>pins 5 and 6 power the encoder (ground and 5 V),</li>
+<li>all ground wires (GND) must be connected together.</li></ul>
+<p><b>Important:</b> before you wire up a part, find its datasheet. It tells you how to connect the part, what size it is and what voltage it is made for. Careful: for our motor, the pin order in the maker's picture is wrong. Check the labels right on the motor.</p>
+
+<h2>2&nbsp;&nbsp;Another kind of motor: the stepper motor</h2>
+<p>Our wheels are driven by direct current (DC) motors. There is also another kind, the <b>stepper motor</b>. It is used, for example, in 3D printers.</p>
+
+<div class="fig">
+<svg viewBox="0 0 640 275" width="620" xmlns="http://www.w3.org/2000/svg">
+<g>
+<circle cx="160" cy="125" r="105" fill="#fafafa" stroke="#666" stroke-width="3"/>
+<rect x="62" y="85" width="34" height="80" fill="#e53935"/><text x="79" y="131" text-anchor="middle" fill="#fff" font-weight="bold">N</text>
+<rect x="224" y="85" width="34" height="80" fill="#1e88e5"/><text x="241" y="131" text-anchor="middle" fill="#fff" font-weight="bold">S</text>
+<circle cx="160" cy="125" r="52" fill="#cfd8dc" stroke="#455a64" stroke-width="2"/>
+<rect x="118" y="116" width="84" height="18" rx="4" fill="#ffb74d" stroke="#e67e00" transform="rotate(-25 160 125)"/>
+<circle cx="160" cy="125" r="13" fill="#8d6e63"/>
+<rect x="153" y="96" width="14" height="9" fill="#333"/><rect x="153" y="145" width="14" height="9" fill="#333"/>
+<text x="160" y="258" text-anchor="middle" font-weight="bold">direct current (DC) motor</text>
+<text x="160" y="272" text-anchor="middle" font-size="10">inside, a coil spins between two magnets</text>
+</g>
+<g transform="translate(320,0)">
+<circle cx="160" cy="125" r="105" fill="#fafafa" stroke="#666" stroke-width="3"/>
+<rect x="138" y="26" width="44" height="34" rx="4" fill="#ffb74d" stroke="#e67e00"/><text x="160" y="48" text-anchor="middle" font-weight="bold">1</text>
+<rect x="138" y="190" width="44" height="34" rx="4" fill="#ffb74d" stroke="#e67e00"/><text x="160" y="212" text-anchor="middle" font-weight="bold">3</text>
+<rect x="55" y="108" width="34" height="44" rx="4" fill="#ffcc80" stroke="#e67e00"/><text x="72" y="135" text-anchor="middle" font-weight="bold">4</text>
+<rect x="231" y="108" width="34" height="44" rx="4" fill="#ffcc80" stroke="#e67e00"/><text x="248" y="135" text-anchor="middle" font-weight="bold">2</text>
+<path d="M160,70 A55,55 0 0 0 160,180 Z" fill="#e53935"/>
+<path d="M160,70 A55,55 0 0 1 160,180 Z" fill="#1e88e5"/>
+<text x="140" y="130" text-anchor="middle" fill="#fff" font-weight="bold">N</text><text x="180" y="130" text-anchor="middle" fill="#fff" font-weight="bold">S</text>
+<text x="160" y="258" text-anchor="middle" font-weight="bold">stepper motor</text>
+<text x="160" y="272" text-anchor="middle" font-size="10">a magnet in the middle, coils (1 to 4) around it</text>
+</g>
+</svg>
+<div class="cap">A simplified look inside both motors.</div>
+</div>
+
+<h3>How a stepper motor turns</h3>
+<p>A stepper motor does not turn smoothly. It turns in small steps, like when you walk up stairs. There are coils around the magnet in the middle. When we send current into coil 1, the magnet turns towards it. Then we switch the current to coil 2 and the magnet moves a bit further. Then to coil 3, 4, and round and round.</p>
+<p>One switch is <b>one step</b>. A common motor has 200 steps per revolution. When we count the steps, we know how far the motor has turned. <b>We don't need an encoder for that.</b></p>
+
+<h3>Different motor = different driver</h3>
+<p>A stepper motor needs its own <b>stepper driver</b>. It switches the coils on in the right order for us. We control it with only two pins:</p>
+<ul><li><b>STEP</b>: each pulse is one step,</li><li><b>DIR</b>: the direction of turning.</li></ul>
+<p>The faster we send pulses, the faster the motor turns. The motors on our wheels are DC motors, so we will not use a stepper driver for them.</p>
+
+<table><thead><tr><th></th><th>DC motor (our wheels)</th><th>stepper motor</th></tr></thead><tbody>
+<tr><td>how we control it</td><td>speed (PWM) and direction</td><td>STEP pulses and DIR direction</td></tr>
+<tr><td>driver</td><td>driver for DC motors</td><td>stepper driver</td></tr>
+<tr><td>how we know the position</td><td>the encoder measures it</td><td>we count the steps</td></tr>
+<tr><td>rotation speed</td><td>high</td><td>lower</td></tr>
+<tr><td>when standing still</td><td>does not hold its position</td><td>holds its position</td></tr>
+<tr><td>power use</td><td>draws current only when turning</td><td>draws current even when still, gets warm</td></tr>
+<tr><td>where it is used</td><td>robot wheels</td><td>3D printer</td></tr>
+</tbody></table>
+<p>DC motors are better for robot wheels: they are light, cheap and fast. A stepper motor is good where we want to know the exact position.</p>
+
+<h2>3&nbsp;&nbsp;Sonar: the ultrasonic sensor</h2>
+<p>A sonar finds out how far away an obstacle is. It works a lot like a bat.</p>
+<h3>Sound and echo</h3>
+<p>Sound is vibrating air. <b>Ultrasound</b> is a sound so high that we cannot hear it. Our sensor uses sound with a frequency of 40 kHz. When the sound hits an obstacle, it bounces off and comes back. We call that an <b>echo</b>.</p>
+<p>The sensor has two little cylinders: one sends the sound (T) and the other catches it (R). It has four pins: <span class="mono">VCC</span> (5&nbsp;V), <span class="mono">GND</span> (ground), <span class="mono">TRIG</span> and <span class="mono">ECHO</span>.</p>
+
+<h3>Trigger and echo</h3>
+<ol>
+<li>The ESP32 sends a very short pulse (10&nbsp;µs) to the <b>TRIG</b> pin. It is like telling the sensor: “shout now!”.</li>
+<li>The sensor sends out the sound.</li>
+<li>The <b>ECHO</b> pin turns on (1).</li>
+<li>When the sound comes back, ECHO turns off (0).</li></ol>
+<p>The time ECHO stayed on is the time the sound was flying (there and back). That is the <b>time t</b>. The ESP32 measures it. If nothing comes back, ECHO stays on for a very long time. So in the program we set a limit: after it we give up, and the result is −1 (“I see nothing”).</p>
+
+<div class="fig">
+<svg viewBox="0 0 620 195" width="600" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="a2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#333"/></marker></defs>
+<text x="8" y="50" font-weight="bold" class="m">TRIG</text>
+<path d="M60,60 H120 V30 H150 V60 H590" fill="none" stroke="#1565c0" stroke-width="3"/>
+<text x="135" y="20" text-anchor="middle" font-size="11">10 µs</text>
+<text x="8" y="140" font-weight="bold" class="m">ECHO</text>
+<path d="M60,150 H230 V120 H430 V150 H590" fill="none" stroke="#e67e00" stroke-width="3"/>
+<line x1="150" y1="62" x2="150" y2="150" stroke="#999" stroke-dasharray="4"/>
+<line x1="230" y1="62" x2="230" y2="150" stroke="#999" stroke-dasharray="4"/>
+<line x1="430" y1="62" x2="430" y2="150" stroke="#999" stroke-dasharray="4"/>
+<line x1="152" y1="90" x2="228" y2="90" stroke="#333" marker-end="url(#a2)" marker-start="url(#a2)"/>
+<text x="190" y="82" text-anchor="middle" font-size="10">sensor sends</text>
+<line x1="232" y1="108" x2="428" y2="108" stroke="#c62828" stroke-width="2" marker-end="url(#a2)" marker-start="url(#a2)"/>
+<text x="330" y="100" text-anchor="middle" fill="#c62828" font-weight="bold">time t (there and back)</text>
+<text x="330" y="172" text-anchor="middle" font-size="11">ECHO is on while the sound flies to the obstacle and back</text>
+<text x="590" y="188" text-anchor="end" font-size="10">time →</text>
+</svg>
+<div class="cap">A short pulse on TRIG and a longer pulse on ECHO.</div>
+</div>
+
+<div class="fig">
+<svg viewBox="0 0 620 160" width="600" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="a3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#333"/></marker></defs>
+<rect x="20" y="45" width="60" height="60" rx="5" fill="#cfd8dc" stroke="#455a64" stroke-width="2"/>
+<circle cx="40" cy="75" r="12" fill="#90a4ae"/><circle cx="62" cy="75" r="12" fill="#90a4ae"/><text x="50" y="125" text-anchor="middle" font-size="11">sensor</text>
+<rect x="540" y="20" width="16" height="110" fill="#8d6e63"/><text x="548" y="148" text-anchor="middle" font-size="11">obstacle</text>
+<line x1="84" y1="65" x2="536" y2="65" stroke="#1565c0" stroke-width="2.5" marker-end="url(#a3)"/>
+<text x="310" y="57" text-anchor="middle" fill="#1565c0" font-weight="bold">sound going there</text>
+<line x1="536" y1="90" x2="84" y2="90" stroke="#e67e00" stroke-width="2.5" marker-end="url(#a3)"/>
+<text x="310" y="108" text-anchor="middle" fill="#e67e00" font-weight="bold">echo coming back</text>
+<line x1="82" y1="138" x2="538" y2="138" stroke="#333" marker-end="url(#a3)" marker-start="url(#a3)"/>
+<text x="310" y="153" text-anchor="middle">distance d (the sound flies it twice)</text>
+</svg>
+<div class="cap">The sound flies the distance to the obstacle and back again.</div>
+</div>
+
+<h3>How we calculate the distance</h3>
+<p>We know the time <i>t</i> and the speed of sound in air: <b>343&nbsp;m/s</b>. The sound flies there and back, so it has travelled the distance twice. That is why we <b>divide the result by two</b>:</p>
+<p style="text-align:center;font-size:13pt"><b>d = v · t / 2</b></p>
+<p>We measure time in microseconds (µs), so we convert the speed too: 343 m/s = 34,300 cm/s = <b>0.0343 cm/µs</b>. Then:</p>
+<p style="text-align:center;font-size:13pt"><b>d [cm] = t [µs] · 0.0343 / 2</b></p>
+<p>Example: ECHO lasted 2,915 µs. The distance is 2,915 · 0.0343 / 2 ≈ 50 cm.</p>
+<table><thead><tr><th>time t (µs)</th><th>distance d (cm)</th></tr></thead><tbody>
+<tr><td>580</td><td>about 10</td></tr><tr><td>1,000</td><td>about 17</td></tr><tr><td>2,915</td><td>about 50</td></tr><tr><td>5,830</td><td>about 100</td></tr><tr><td>11,660</td><td>about 200</td></tr></tbody></table>
+
+<h3>Wiring the sensor</h3>
+<p>We connect the sensor with four wires: VCC to 5&nbsp;V, GND to ground, TRIG to one ESP32 pin (output) and ECHO to another pin (input). Nothing else is needed.</p>
+<div class="fig">
+<svg viewBox="0 0 620 215" width="600" xmlns="http://www.w3.org/2000/svg">
+<rect x="20" y="25" width="150" height="165" rx="6" fill="#eceff1" stroke="#455a64" stroke-width="2"/><text x="95" y="48" text-anchor="middle" font-weight="bold">sensor</text>
+<rect x="450" y="25" width="150" height="165" rx="6" fill="#e3f2fd" stroke="#1565c0" stroke-width="2"/><text x="525" y="48" text-anchor="middle" font-weight="bold">ESP32</text>
+<g class="m" font-size="11">
+<text x="160" y="64" text-anchor="end">VCC</text><text x="160" y="99" text-anchor="end">TRIG</text><text x="160" y="134" text-anchor="end">ECHO</text><text x="160" y="169" text-anchor="end">GND</text>
+<text x="460" y="64">5V (VIN)</text><text x="460" y="99">GPIO 13</text><text x="460" y="134">GPIO 14</text><text x="460" y="169">GND</text></g>
+<line x1="170" y1="60" x2="450" y2="60" stroke="#c62828" stroke-width="2.5"/>
+<line x1="170" y1="95" x2="450" y2="95" stroke="#1565c0" stroke-width="2.5"/>
+<line x1="170" y1="130" x2="450" y2="130" stroke="#e67e00" stroke-width="2.5"/>
+<line x1="170" y1="165" x2="450" y2="165" stroke="#222" stroke-width="2.5"/>
+<text x="310" y="208" text-anchor="middle" font-size="11">you can change the GPIO pin numbers, just rewrite them in the program</text>
+</svg>
+<div class="cap">Connecting the ultrasonic sensor to the ESP32.</div>
+</div>
+<p>Note: when the sensor is powered from 5&nbsp;V, the ECHO pin also gives 5&nbsp;V, but the ESP32 is made for 3.3&nbsp;V. So it is safer to add a voltage divider (1&nbsp;kΩ and 2&nbsp;kΩ), like with the encoder. We did not use one this time.</p>
+<p><b>What a sonar can and cannot do:</b> it measures from about 2 cm to 4 m. It only sees forward, in a narrow cone. Soft things (a pillow, a jacket) soak up the sound, so the echo may not come back. The speed of sound depends on the temperature, so the results are only approximate.</p>
+
+<h2>4&nbsp;&nbsp;CAD: chamfer and fillet</h2>
+<p>The edges on our models are still sharp. In real life, sharp edges are not practical. CAD has two tools to change them:</p>
+<ul>
+<li><b>Fillet</b> rounds an edge. You enter the <b>radius</b> <i>r</i> (how big the arc will be).</li>
+<li><b>Chamfer</b> cuts an edge off at a slant. You enter the <b>distance</b> <i>d</i> (how much of the edge is cut off).</li></ul>
+<div class="fig">
+<svg viewBox="0 0 640 185" width="620" xmlns="http://www.w3.org/2000/svg">
+<polygon points="20,150 20,60 165,60 165,150" fill="#cfd8dc" stroke="#455a64" stroke-width="2"/>
+<text x="92" y="110" text-anchor="middle" font-weight="bold">sharp edge</text><text x="92" y="175" text-anchor="middle" font-size="11">can poke and break</text>
+<polygon points="240,150 240,60 345,60 385,100 385,150" fill="#cfd8dc" stroke="#455a64" stroke-width="2"/>
+<polygon points="345,60 385,60 385,100" fill="none" stroke="#999" stroke-dasharray="4"/>
+<text x="362" y="52" font-size="11" fill="#c62828">d</text>
+<text x="312" y="115" text-anchor="middle" font-weight="bold">chamfer</text><text x="312" y="175" text-anchor="middle" font-size="11">edge cut off at a slant</text>
+<path d="M460,150 V60 H565 A40,40 0 0 1 605,100 V150 Z" fill="#cfd8dc" stroke="#455a64" stroke-width="2"/>
+<path d="M565,60 H605 V100" fill="none" stroke="#999" stroke-dasharray="4"/>
+<line x1="565" y1="100" x2="590" y2="72" stroke="#c62828"/><text x="572" y="94" font-size="11" fill="#c62828">r</text>
+<text x="532" y="115" text-anchor="middle" font-weight="bold">fillet</text><text x="532" y="175" text-anchor="middle" font-size="11">rounded edge</text>
+</svg>
+<div class="cap">The same corner three times: sharp, with a chamfer and with a fillet.</div>
+</div>
+<h3>What they are good for</h3>
+<ul>
+<li><b>Fillet</b>: the part is stronger (a sharp inside corner breaks easily), looks better and does not poke.</li>
+<li><b>Chamfer</b>: the part slides in more easily. A motor goes into a hole more easily when the rim of the hole is chamfered. In 3D printing, a chamfer is also handy on the bottom edge of a part.</li></ul>
+<h3>How to do it in Onshape</h3>
+<ol>
+<li>Select the edge you want to change (hold Ctrl to select several edges at once).</li>
+<li>Click <b>Fillet</b> or <b>Chamfer</b> on the toolbar.</li>
+<li>Set the radius (or distance) and confirm with the green check mark.</li></ol>
+<p><b>Tips:</b> Do fillets and chamfers <b>at the end</b>, when the main shape is finished and the sizes are right. If the radius is too big, the tool may not work. Then make it smaller.</p>
+<p><b>Videos on Google Drive:</b> in the same folder you will find two short videos that show how to do it in Onshape: <span class="mono">chamfer.mp4</span> (cutting an edge) and <span class="mono">filet.mp4</span> (rounding an edge).</p>
+
+<h2>5&nbsp;&nbsp;Questions to think about</h2>
+<p>You don't have to know the answers right away. Think about them; we will talk about the answers next lesson.</p>
+<ol>
+<li>Why do we divide the distance by two with a sonar?</li>
+<li>When it is warm, sound flies a bit faster than 343 m/s. Our program still calculates with 343 m/s. Will it show a bigger or a smaller distance than the real one? Why?</li>
+<li>A bat has two ears, not one. How would it help us if our robot had two sonars side by side?</li>
+<li>Why must the sensor and the ESP32 share a common ground (GND)?</li>
+<li>A stepper motor holds its position even when standing still. Why don't we need an encoder for it? When could it get the position wrong?</li>
+<li>Why does a 3D printer have stepper motors and not ordinary DC motors?</li>
+<li>Could a robot with DC motors and no encoders drive straight? Why?</li>
+<li>Why is a sharp corner on the car frame worse than a rounded one? Where on the car would you use a chamfer and where a fillet?</li>
+<li>Bonus: what if sound flew at only 1 m/s? How long would the echo from a wall 3 m away take?</li></ol>
+
+<h2>6&nbsp;&nbsp;Tasks</h2>
+<ol>
+<li><b>The car in CAD.</b> Watch the videos about chamfer and fillet, and use both tools on your car model:
+<ul><li>fillet on the outer corners of the base plate (for example radius 5 mm),</li>
+<li>chamfer on the rim of the motor holes, so the motors slide in more easily (for example 1 mm),</li>
+<li>fillet on the inner corners of the holes.</li></ul>
+Also make the <b>changes to the motor positions</b> that we agreed on, so the motors fit well. You will find the motor sizes in the datasheet. Do fillets and chamfers last.</li>
+<li><b>Questions.</b> Pick at least four questions from chapter 5 and try to answer them in your own words.</li>
+<li><b>Sonar on paper.</b> Calculate the distance for time t = 350 µs, 4,000 µs and 20,000 µs. Then the other way round: what time will the sensor measure for an obstacle 30 cm away and 3 m away?</li>
+<li><b>Play with the sonar</b> or invent something interesting with it. A few ideas: a parking sensor (the closer the obstacle, the faster the LED blinks), an LED whose brightness depends on the distance (PWM!), a “musical instrument” where the pitch depends on how far your hand is, or an alarm that sounds when someone comes near. Show me what you came up with next lesson.</li>
+<li><b>Python (optional).</b> In PyCharm, write a function <span class="mono">distance_cm(t_us)</span> that takes the time in microseconds and returns the distance in centimetres. Try it on the numbers from the table.</li>
+<li>If you have time and feel like it, continue the Python course from last lesson.</li></ol>
+
+</body></html>

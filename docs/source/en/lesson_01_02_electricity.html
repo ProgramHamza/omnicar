@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Electricity, magnetism and vectors</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.eq{text-align:center;margin:9pt 0}
+.eq span.g{display:inline-block;margin:0 16pt;vertical-align:middle}
+.fr{display:inline-block;vertical-align:middle;text-align:center;line-height:1.25;margin:0 2pt}
+.fr>span{display:block;padding:0 3pt}
+.fr>span+span{border-top:.8pt solid #000}
+.root{border-top:.8pt solid #000;padding:0 1pt}
+.v{font-style:italic;position:relative;display:inline-block}
+.v::before{content:"→";position:absolute;left:0;right:0;top:-.55em;text-align:center;font-size:.75em;font-style:normal}
+table.toc{width:100%;font-weight:bold}
+table.toc td{padding:1pt 4pt}
+table.toc td:last-child{text-align:right}
+table.toc tbody tr:last-child td{border:0}
+a{color:#1a237e;text-decoration:none}
+</style></head><body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#111"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#1a1ad6"/></marker>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#d81b1b"/></marker>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#147a58"/></marker>
+<marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#7b0a80"/></marker>
+</defs></svg>
+
+<h1>Electricity, magnetism and vectors</h1>
+<div class="sub">Lesson notes</div>
+
+<h2>Contents</h2>
+<table class="toc"><tbody>
+<tr><td>1</td><td style="width:90%">Electricity – the basic quantities</td><td>1</td></tr>
+<tr><td>2</td><td>Ohm's law</td><td>3</td></tr>
+<tr><td>3</td><td>Series connection</td><td>3</td></tr>
+<tr><td>4</td><td>Parallel connection</td><td>4</td></tr>
+<tr><td>5</td><td>LED</td><td>5</td></tr>
+<tr><td>6</td><td>Magnetic field</td><td>5</td></tr>
+<tr><td>7</td><td>Electric motor (brushed DC)</td><td>7</td></tr>
+<tr><td>8</td><td>Vectors</td><td>8</td></tr>
+<tr><td>9</td><td>Homework</td><td>9</td></tr>
+</tbody></table>
+
+<h2>1&nbsp;&nbsp;Electricity – the basic quantities</h2>
+<table>
+<thead><tr><th>Quantity</th><th>Symbol</th><th>Unit</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td>charge</td><td><i>Q</i></td><td>coulomb [C]</td><td>“amount of electricity”, carried by electrons</td></tr>
+<tr><td>current</td><td><i>I</i></td><td>ampere [A]</td><td>how much charge passes through a wire in a given time</td></tr>
+<tr><td>voltage</td><td><i>U</i></td><td>volt [V]</td><td>the “pressure” that pushes the current</td></tr>
+<tr><td>resistance</td><td><i>R</i></td><td>ohm [Ω]</td><td>how hard it is for current to flow</td></tr>
+</tbody></table>
+
+<h3>Charge <i>Q</i> [C]</h3>
+<ul>
+<li>It can be <b>positive</b> (+) or <b>negative</b> (–).</li>
+<li>Electrons have a negative charge, protons a positive one.</li>
+<li>Like charges repel, opposite charges attract.</li>
+</ul>
+
+<h3>Current <i>I</i> [A]</h3>
+<p>How much charge (how many electrons) passes through a wire in a given time <i>t</i>:</p>
+<div class="eq"><span class="g"><i>I</i> = <span class="fr"><span><i>Q</i></span><span><i>t</i></span></span></span><span class="g">[A = C/s]</span></div>
+
+<h3>Voltage <i>U</i> [V]</h3>
+<ul>
+<li>It is the “pressure” of electricity in a wire – <b>like water pressure in a hose</b>.</li>
+<li>More exactly: it is the <b>potential difference</b> between two points: <i>U</i> = <i>φ</i><sub>1</sub> − <i>φ</i><sub>2</sub>.</li>
+<li>Without a difference (without voltage) no current flows – like water in a hose with the same pressure at both ends.</li>
+</ul>
+
+<h3>Resistance <i>R</i> [Ω]</h3>
+<ul>
+<li>How hard it is for current to flow – in a hose it is a narrow spot where the <b>pressure drops</b>.</li>
+<li><b>Resistor</b> – a part with a (deliberately) large resistance, so that our other parts do not burn out.</li>
+<li><b>Potentiometer</b> – a resistor whose resistance we can change (by turning a knob).</li>
+</ul>
+
+<div class="fig"><svg viewBox="0 0 320 80" width="320">
+<g stroke="#111" stroke-width="1.2" fill="none">
+<path d="M20 36H40M75 36H95M225 36H245M280 36H300"/><rect x="40" y="29" width="35" height="14"/><rect x="245" y="29" width="35" height="14"/>
+<path d="M262 14V29" marker-end="url(#ak)"/></g>
+<g text-anchor="middle"><text x="57" y="24" font-style="italic">R</text><text x="262" y="10" font-style="italic">R</text><text x="57" y="70">resistor</text><text x="262" y="70">potentiometer</text></g>
+</svg></div>
+
+<h3>A closer look at the potentiometer – what its 3 pins do</h3>
+<p>Inside a potentiometer there is a <b>resistive track</b> (a horseshoe-shaped strip of carbon). When you turn the knob, a metal contact called the <b>wiper</b> slides along it.</p>
+
+<div class="fig"><svg viewBox="0 0 440 190" width="440">
+<path d="M70 108C55 95 48 80 48 65A45 45 0 1 1 138 65C138 80 131 95 116 108" fill="none" stroke="#8a5a2b" stroke-width="7"/>
+<path d="M70 105V140M116 105V140" stroke="#8a5a2b" stroke-width="7"/>
+<path d="M70 135V158M93 135V158M116 135V158" stroke="#888" stroke-width="7"/>
+<path d="M93 68V135" stroke="#444" stroke-width="3.5"/>
+<path d="M93 68L123 43" stroke="#444" stroke-width="3.5" marker-end="url(#ak)"/>
+<circle cx="93" cy="68" r="10" fill="#aaa"/>
+<path d="M108 9A60 60 0 0 1 152 52" fill="none" stroke="#1a1ad6" stroke-width="1.3" marker-end="url(#ab)"/>
+<text x="126" y="18" fill="#1a1ad6">I turn</text>
+<text x="20" y="38" fill="#8a5a2b" text-anchor="middle">resistive</text><text x="20" y="51" fill="#8a5a2b" text-anchor="middle">track</text>
+<text x="99" y="87">wiper</text>
+<g text-anchor="middle" font-weight="bold"><text x="70" y="174">1</text><text x="93" y="174">2</text><text x="116" y="174">3</text></g>
+<g stroke="#111" stroke-width="1.2" fill="none"><path d="M240 112H252M282 112H308M338 112H350M295 112V150"/><rect x="252" y="106" width="30" height="12"/><rect x="308" y="106" width="30" height="12"/>
+<circle cx="238" cy="112" r="2"/><circle cx="352" cy="112" r="2"/><circle cx="295" cy="152" r="2"/></g>
+<circle cx="295" cy="112" r="2.5"/>
+<path d="M278 88H314" stroke="#1a1ad6" stroke-width="1.3" marker-end="url(#ab)"/>
+<text x="295" y="80" fill="#1a1ad6" text-anchor="middle">the wiper moves</text>
+<text x="232" y="116" text-anchor="end">pin 1</text><text x="358" y="116">pin 3</text>
+<g text-anchor="middle"><text x="267" y="132"><tspan font-style="italic">R</tspan><tspan font-size="8" dy="3">12</tspan></text><text x="323" y="132"><tspan font-style="italic">R</tspan><tspan font-size="8" dy="3">23</tspan></text><text x="295" y="169">pin 2 (wiper)</text></g>
+</svg></div>
+
+<ul>
+<li><b>Pin 1 and pin 3</b> – the <b>ends</b> of the resistive track. Between them there is <b>always the full resistance</b> (for example 10&nbsp;kΩ), however we turn the knob.</li>
+<li><b>Pin 2 (middle)</b> – the <b>wiper</b>. It splits the track into two pieces: <i>R</i><sub>12</sub> (from pin 1 to the wiper) and <i>R</i><sub>23</sub> (from the wiper to pin 3).</li>
+<li>As you turn, one piece grows and the other shrinks by the same amount, so it is always true that</li>
+</ul>
+<div class="eq"><i>R</i><sub>12</sub> + <i>R</i><sub>23</sub> = <i>R</i><sub>total</sub></div>
+<p>For example, with a 10&nbsp;kΩ potentiometer in the middle: <i>R</i><sub>12</sub> = <i>R</i><sub>23</sub> = 5&nbsp;kΩ; almost at one end: <i>R</i><sub>12</sub> = 1&nbsp;kΩ, <i>R</i><sub>23</sub> = 9&nbsp;kΩ.</p>
+
+<p><b>Two ways to connect it:</b></p>
+<ol>
+<li><b>As a variable resistor</b> – I use only <b>2 pins</b> (pin 1 and the wiper). By turning, I change the resistance from 0 up to the full resistance ⇒ I change the <b>current</b> (for example the brightness of an LED).</li>
+<li><b>As a voltage divider</b> – I use <b>all 3 pins</b>: pin 1 to −, pin 3 to +, and I take the voltage from the wiper (pin 2). The wiper then gives any voltage <b>from 0&nbsp;V up to the full battery voltage</b>:
+<div class="eq"><i>U</i><sub>wiper</sub> = <i>U</i> · <span class="fr"><span><i>R</i><sub>12</sub></span><span><i>R</i><sub>12</sub> + <i>R</i><sub>23</sub></span></span></div>
+Wiper at pin 1 ⇒ 0&nbsp;V, in the middle ⇒ half, at pin 3 ⇒ full voltage. (More in the part <i>Voltage divider</i>.)</li>
+</ol>
+
+<div class="fig"><svg viewBox="0 0 440 150" width="440">
+<g stroke="#111" stroke-width="1.2" fill="none">
+<path d="M42 70H70M105 70H152M88 64V38H135V70"/><rect x="70" y="63" width="35" height="14"/><path d="M88 40V63" marker-end="url(#ak)"/>
+<circle cx="39" cy="70" r="2.5"/><circle cx="155" cy="70" r="2.5"/>
+<path d="M300 22V52M300 88V118M300 70H370"/><rect x="293" y="52" width="14" height="36"/><path d="M275 70H293" marker-end="url(#ak)"/><path d="M293 70H300"/>
+<circle cx="300" cy="19" r="2.5"/><circle cx="300" cy="121" r="2.5"/><circle cx="373" cy="70" r="2.5"/></g>
+<circle cx="135" cy="70" r="2.5"/>
+<g text-anchor="middle"><text x="300" y="13">+</text><text x="300" y="137">−</text><text x="97" y="100">variable resistor</text><text x="97" y="114">(2 pins)</text><text x="385" y="100">voltage divider</text><text x="385" y="114">(3 pins)</text></g>
+<text x="379" y="74"><tspan font-style="italic">U</tspan><tspan font-size="8" dy="3">wiper</tspan></text>
+</svg></div>
+
+<p><b>The hose comparison.</b></p>
+<div class="fig"><svg viewBox="-30 0 380 100" width="380">
+<path d="M30 22H130L145 31H190L205 22H290V58H205L190 49H145L130 58H30Z" fill="#d6d6fb"/>
+<path d="M30 22H130L145 31H190L205 22H290M30 58H130L145 49H190L205 58H290" fill="none" stroke="#111" stroke-width="1.2"/>
+<g stroke="#1a1ad6" stroke-width="1.4"><path d="M267 40H284" marker-end="url(#ab)"/>
+<g fill="none"><path d="M45 40H62" marker-end="url(#ab)"/><path d="M75 40H92" marker-end="url(#ab)"/><path d="M100 40H117" marker-end="url(#ab)"/><path d="M141 40H158" marker-end="url(#ab)"/><path d="M164 40H181" marker-end="url(#ab)"/><path d="M215 40H232" marker-end="url(#ab)"/><path d="M245 40H262" marker-end="url(#ab)"/></g></g>
+<g text-anchor="middle"><text x="40" y="14">high pressure</text><text x="167" y="14">narrow part = <tspan font-weight="bold">resistance</tspan></text><text x="292" y="14">lower pressure</text>
+<text x="160" y="76">water flow = <tspan font-weight="bold">current</tspan></text><text x="160" y="92">pressure difference = <tspan font-weight="bold">voltage</tspan></text></g>
+</svg></div>
+
+<h2>2&nbsp;&nbsp;Ohm's law</h2>
+<div class="eq"><span class="g"><i>U</i> = <i>R</i> · <i>I</i></span>⟺<span class="g"><i>I</i> = <span class="fr"><span><i>U</i></span><span><i>R</i></span></span></span>⟺<span class="g"><i>R</i> = <span class="fr"><span><i>U</i></span><span><i>I</i></span></span></span></div>
+<p><b>Why?</b> Picture the hose again:</p>
+<ul>
+<li>When I <b>raise the pressure</b> (<i>U</i>), more water flows (<i>I</i>) ⇒ <i>I</i> grows with <i>U</i>.</li>
+<li>When I <b>squeeze the hose more</b> (<i>R</i>), less water flows ⇒ <i>I</i> drops as <i>R</i> grows.</li>
+</ul>
+<p>The formula <i>I</i> = <i>U</i>/<i>R</i> says both things at once. Multiply by <i>R</i> and we get <i>U</i> = <i>R</i> · <i>I</i>.<br>
+<i>Example:</i> a 9&nbsp;V battery, a 450&nbsp;Ω resistor ⇒ <i>I</i> = 9/450 = 0.02&nbsp;A = 20&nbsp;mA.</p>
+<p><b>A triangle to help you remember</b> (cover the one you are looking for):</p>
+<div class="fig"><svg viewBox="0 0 100 80" width="100">
+<path d="M50 4L96 76H4ZM25 40H75M50 40V76" fill="none" stroke="#111" stroke-width="1.2"/>
+<g text-anchor="middle" font-style="italic"><text x="50" y="33" style="font-size:16px">U</text><text x="34" y="64" style="font-size:16px">R</text><text x="66" y="64" style="font-size:16px">I</text></g>
+</svg></div>
+
+<h2>3&nbsp;&nbsp;Series connection</h2>
+<p>The resistors are <b>one after another</b> – the current has only one path.</p>
+<div class="fig"><svg viewBox="0 0 280 135" width="280">
+<g stroke="#111" stroke-width="1.2" fill="none">
+<path d="M40 82V42H75M107 42H172M204 42H235V125H40V90M28 82H52M34 90H46"/><rect x="75" y="36" width="32" height="12"/><rect x="172" y="36" width="32" height="12"/>
+<path d="M50 42H60" marker-end="url(#ak)"/><path d="M60 36Q91 14 122 36" marker-end="url(#ak)"/><path d="M157 36Q188 14 219 36" marker-end="url(#ak)"/></g>
+<g font-style="italic" text-anchor="middle"><text x="58" y="34">I</text><text x="91" y="17">U<tspan font-size="8" dy="3">1</tspan></text><text x="188" y="17">U<tspan font-size="8" dy="3">2</tspan></text><text x="91" y="63">R<tspan font-size="8" dy="3">1</tspan></text><text x="188" y="63">R<tspan font-size="8" dy="3">2</tspan></text><text x="61" y="90">U</text></g>
+</svg></div>
+<ul>
+<li><b>The current stays the same</b> – the resistors are in a row, so the same amount flows through each: <i>I</i> = <i>I</i><sub>1</sub> = <i>I</i><sub>2</sub>.</li>
+<li><b>The voltage is shared</b> – part of the voltage “drops” across each resistor.</li>
+</ul>
+<div class="eq"><span class="g"><i>U</i> = <i>U</i><sub>1</sub> + <i>U</i><sub>2</sub> &nbsp; (Kirchhoff's law)</span><span class="g"><i>R</i> = <i>R</i><sub>1</sub> + <i>R</i><sub>2</sub></span></div>
+
+<h3>Voltage divider</h3>
+<p>From a <b>larger voltage we can get a smaller one</b>. We take the output from the point between <i>R</i><sub>1</sub> and <i>R</i><sub>2</sub>:</p>
+<div class="fig"><svg viewBox="0 0 260 150" width="260">
+<g stroke="#111" stroke-width="1.2" fill="none">
+<path d="M50 60V8H135V22M135 54V77M135 109V125M135 65H188M135 125H188M50 68V142M50 125H135M38 60H62M44 68H56M43 142H57M46 145H54M48 148H52"/>
+<rect x="129" y="22" width="12" height="32"/><rect x="129" y="77" width="12" height="32"/><circle cx="191" cy="65" r="2.5"/><circle cx="191" cy="125" r="2.5"/></g>
+<circle cx="135" cy="65" r="2.5"/><circle cx="135" cy="125" r="2.5"/><circle cx="50" cy="125" r="2.5"/>
+<path d="M214 120V72" stroke="#c77700" stroke-width="1.2"/><path d="M210 79L214 70L218 79Z" fill="#c77700"/>
+<g font-style="italic"><text x="36" y="67" text-anchor="end">U<tspan font-size="8" dy="3">in</tspan></text><text x="146" y="42">R<tspan font-size="8" dy="3">1</tspan></text><text x="146" y="97">R<tspan font-size="8" dy="3">2</tspan></text><text x="197" y="66">U<tspan font-size="8" dy="3">out</tspan></text></g>
+<text x="197" y="129">0 V</text>
+</svg></div>
+<div class="eq"><i>U</i><sub>out</sub> = <i>U</i><sub>in</sub> · <span class="fr"><span><i>R</i><sub>2</sub></span><span><i>R</i><sub>1</sub> + <i>R</i><sub>2</sub></span></span></div>
+<p><i>Example:</i> <i>U</i><sub>in</sub> = 9&nbsp;V, <i>R</i><sub>1</sub> = <i>R</i><sub>2</sub> ⇒ <i>U</i><sub>out</sub> = 4.5&nbsp;V. If we put a <b>potentiometer</b> in place of <i>R</i><sub>1</sub>, <i>R</i><sub>2</sub>, we can change the output voltage smoothly.</p>
+
+<h2>4&nbsp;&nbsp;Parallel connection</h2>
+<p>The resistors are <b>side by side</b> – the current has more than one path.</p>
+<div class="fig"><svg viewBox="0 0 250 122" width="250">
+<g stroke="#111" stroke-width="1.2" fill="none">
+<path d="M30 56V16H205V47M205 79V108H30V64M110 16V47M110 79V108M18 56H42M24 64H36"/><rect x="104" y="47" width="12" height="32"/><rect x="199" y="47" width="12" height="32"/>
+<path d="M58 16H72" marker-end="url(#ak)"/><path d="M110 24V36" marker-end="url(#ak)"/><path d="M205 24V36" marker-end="url(#ak)"/></g>
+<circle cx="110" cy="16" r="2.5"/><circle cx="110" cy="108" r="2.5"/>
+<g font-style="italic"><text x="64" y="11">I</text><text x="116" y="34">I<tspan font-size="8" dy="3">1</tspan></text><text x="211" y="34">I<tspan font-size="8" dy="3">2</tspan></text><text x="84" y="66">R<tspan font-size="8" dy="3">1</tspan></text><text x="179" y="66">R<tspan font-size="8" dy="3">2</tspan></text><text x="48" y="64">U</text></g>
+</svg></div>
+<ul>
+<li><b>The current splits</b> into two paths – like water in a channel that we split into two.</li>
+<li><b>More current goes where the resistance is smaller.</b></li>
+<li><b>The voltage is the same</b> on both branches: <i>U</i> = <i>U</i><sub>1</sub> = <i>U</i><sub>2</sub>.</li>
+</ul>
+<div class="eq"><span class="g"><i>I</i> = <i>I</i><sub>1</sub> + <i>I</i><sub>2</sub></span><span class="g"><span class="fr"><span>1</span><span><i>R</i></span></span> = <span class="fr"><span>1</span><span><i>R</i><sub>1</sub></span></span> + <span class="fr"><span>1</span><span><i>R</i><sub>2</sub></span></span></span></div>
+<p>The total resistance is always <b>smaller</b> than the smallest of the resistors (the current has more paths, so it flows more easily).</p>
+<div class="fig"><svg viewBox="0 0 440 100" width="440">
+<path d="M10 36H55L80 6H180V22H85L72 50L85 76H180V98H80L55 62H10Z" fill="#d6d6fb" stroke="#111" stroke-width="1.2"/>
+<path d="M18 49H48" stroke="#1a1ad6" stroke-width="1.5" marker-end="url(#ab)"/>
+<path d="M105 14H128" stroke="#1a1ad6" stroke-width="1" marker-end="url(#ab)"/>
+<path d="M105 87H135" stroke="#0a0a9c" stroke-width="3"/><path d="M132 80L148 87L132 94Z" fill="#0a0a9c"/>
+<text x="188" y="18">narrow = large resistance → little current</text>
+<text x="188" y="91">wide = small resistance → lots of current</text>
+</svg></div>
+
+<h2>5&nbsp;&nbsp;LED</h2>
+<ul>
+<li>An LED (light-emitting diode) shines when current flows through it – and only <b>in one direction</b> (the longer leg = +).</li>
+<li>On its own it has very little resistance, so it would take <b>too much current</b> from a battery.</li>
+<li>So when we connect it to a battery, we <b>must put a resistor in series</b>, or it burns out (especially with longer use).</li>
+</ul>
+<div class="fig"><svg viewBox="0 0 220 105" width="220">
+<g stroke="#111" stroke-width="1.2" fill="none">
+<path d="M40 48V18H80M115 18H150V48M150 66V95H40V56M28 48H52M34 56H46M139 66H161"/><rect x="80" y="12" width="35" height="12"/><path d="M139 48H161L150 66Z"/>
+<path d="M162 53L174 63" marker-end="url(#ak)"/><path d="M160 60L172 70" marker-end="url(#ak)"/></g>
+<text x="97" y="9" text-anchor="middle" font-style="italic">R</text><text x="58" y="56" font-style="italic">U</text><text x="180" y="58">LED</text>
+</svg></div>
+<p><i>Example:</i> a 9&nbsp;V battery, the LED needs about 2&nbsp;V and 20&nbsp;mA:</p>
+<div class="eq"><i>R</i> = <span class="fr"><span>9 − 2</span><span>0.02</span></span> = 350&nbsp;Ω ⇒ we use the next larger value, for example 390&nbsp;Ω.</div>
+
+<h2>6&nbsp;&nbsp;Magnetic field</h2>
+<h3>Why is one thing a magnet and another not</h3>
+<p>We can picture a material as lots of tiny magnets (dipoles) – each arrow points from S to <b style="color:#c62828">N</b>.</p>
+<div class="fig"><svg viewBox="0 0 370 165" width="370">
+<rect x="30" y="5" width="110" height="110" fill="#f4f4f4" stroke="#111"/>
+<rect x="225" y="5" width="55" height="110" fill="#c9d3f2"/><rect x="280" y="5" width="55" height="110" fill="#f2c9c9"/><rect x="225" y="5" width="110" height="110" fill="none" stroke="#111"/>
+<g stroke="#d81b1b" stroke-width="1.1" fill="none" marker-end="url(#ar)">
+<path d="M49 20L35 12" marker-end="url(#ar)"/><path d="M71 17L56 16" marker-end="url(#ar)"/><path d="M79 21L90 11" marker-end="url(#ar)"/><path d="M115 14L100 19" marker-end="url(#ar)"/><path d="M121 15L136 18" marker-end="url(#ar)"/>
+<path d="M48 33L36 43" marker-end="url(#ar)"/><path d="M71 41L57 35" marker-end="url(#ar)"/><path d="M82 45L89 31" marker-end="url(#ar)"/><path d="M112 45L102 32" marker-end="url(#ar)"/><path d="M127 45L131 31" marker-end="url(#ar)"/>
+<path d="M34 62L49 57" marker-end="url(#ar)"/><path d="M56 62L71 58" marker-end="url(#ar)"/><path d="M82 66L90 53" marker-end="url(#ar)"/><path d="M113 65L101 56" marker-end="url(#ar)"/><path d="M130 52L128 68" marker-end="url(#ar)"/>
+<path d="M43 89L40 74" marker-end="url(#ar)"/><path d="M56 81L71 83" marker-end="url(#ar)"/><path d="M81 87L90 74" marker-end="url(#ar)"/><path d="M110 88L104 74" marker-end="url(#ar)"/><path d="M131 88L127 74" marker-end="url(#ar)"/>
+<path d="M41 96V111" marker-end="url(#ar)"/><path d="M71 101L56 105" marker-end="url(#ar)"/><path d="M84 96L87 111" marker-end="url(#ar)"/><path d="M109 96L105 111" marker-end="url(#ar)"/><path d="M125 97L133 110" marker-end="url(#ar)"/>
+<path d="M229 18l15-2" marker-end="url(#ar)"/><path d="M251 16l15 2" marker-end="url(#ar)"/><path d="M273 17h15" marker-end="url(#ar)"/><path d="M295 17h15" marker-end="url(#ar)"/><path d="M317 18l15-2" marker-end="url(#ar)"/><path d="M229 39h15" marker-end="url(#ar)"/><path d="M251 39h15" marker-end="url(#ar)"/><path d="M273 40l15-2" marker-end="url(#ar)"/><path d="M295 38l15 2" marker-end="url(#ar)"/><path d="M317 39l15 2" marker-end="url(#ar)"/><path d="M229 60l15 2" marker-end="url(#ar)"/><path d="M251 61h15" marker-end="url(#ar)"/><path d="M273 62l15-2" marker-end="url(#ar)"/><path d="M295 61h15" marker-end="url(#ar)"/><path d="M317 61h15" marker-end="url(#ar)"/><path d="M229 83h15" marker-end="url(#ar)"/><path d="M251 82l15 2" marker-end="url(#ar)"/><path d="M273 84l15-3" marker-end="url(#ar)"/><path d="M295 83h15" marker-end="url(#ar)"/><path d="M317 83h15" marker-end="url(#ar)"/><path d="M229 105l15-1" marker-end="url(#ar)"/><path d="M251 105h15" marker-end="url(#ar)"/><path d="M273 104l15 1" marker-end="url(#ar)"/><path d="M295 105h15" marker-end="url(#ar)"/><path d="M317 106l15-2" marker-end="url(#ar)"/>
+</g>
+<text x="215" y="65" text-anchor="middle" fill="#1f49c0" font-weight="bold" style="font-size:18px">S</text><text x="346" y="65" text-anchor="middle" fill="#c62828" font-weight="bold" style="font-size:18px">N</text>
+<g text-anchor="middle"><text x="85" y="130" font-weight="bold">not a magnet</text><text x="85" y="145">dipoles point randomly</text><text x="85" y="160">⇒ their effects cancel out</text>
+<text x="280" y="130" font-weight="bold">magnet</text><text x="280" y="145">most dipoles point one way</text><text x="280" y="160">⇒ their effects add up</text></g>
+</svg></div>
+<p><b>Magnetising:</b> in certain ways – <b>with electricity</b> (a coil) or <b>by holding a magnet to it</b> – we can turn a non-magnet (for example iron) into a magnet: we line those particles up so that they point the same way.</p>
+
+<h3>The magnetic field around a wire carrying current</h3>
+<p>When current flows through a wire, a <b>magnetic field</b> in the shape of concentric circles forms around it.</p>
+<div class="fig"><svg viewBox="0 0 320 175" width="320">
+<path d="M68 5V125" stroke="#777" stroke-width="3.5"/>
+<g fill="none" stroke="#147a58" stroke-width="1.2"><ellipse cx="68" cy="34" rx="20" ry="6"/><ellipse cx="68" cy="66" rx="31" ry="8"/><ellipse cx="68" cy="98" rx="20" ry="6"/>
+<path d="M60 39.5L66 40" marker-end="url(#ag)"/><path d="M56 73.4L66 74" marker-end="url(#ag)"/><path d="M60 103.5L66 104" marker-end="url(#ag)"/></g>
+<path d="M78 108V26" stroke="#d81b1b" stroke-width="1.5" marker-end="url(#ar)"/><text x="83" y="26" fill="#d81b1b" font-style="italic">I</text>
+<g fill="none" stroke="#147a58" stroke-width="1.2"><circle cx="235" cy="68" r="20"/><circle cx="235" cy="68" r="33"/><circle cx="235" cy="68" r="47"/>
+<path d="M255 73V68" marker-end="url(#ag)"/><path d="M268 73V68" marker-end="url(#ag)"/><path d="M282 73V68" marker-end="url(#ag)"/><path d="M215 63V68" marker-end="url(#ag)"/><path d="M202 63V68" marker-end="url(#ag)"/><path d="M188 63V68" marker-end="url(#ag)"/></g>
+<circle cx="235" cy="68" r="7" fill="#fff" stroke="#111"/><circle cx="235" cy="68" r="2.5" fill="#d81b1b"/>
+<g text-anchor="middle"><text x="68" y="143">wire with current</text><text x="235" y="143">view from above</text><text x="235" y="160">⊙ = current flows towards us</text></g>
+</svg></div>
+<p><b>Right-hand rule.</b> The thumb of your right hand shows the <b>direction of the current</b>, and your curled fingers show the <b>direction of the magnetic field lines</b> around the wire.</p>
+<div class="fig"><svg viewBox="0 0 250 125" width="250">
+<path d="M70 50V118" stroke="#777" stroke-width="3.5"/><path d="M70 55V26" stroke="#d81b1b" stroke-width="3.5"/><path d="M70 30V19" stroke="#d81b1b" stroke-width="1.5" marker-end="url(#ar)"/>
+<g fill="none" stroke="#147a58" stroke-width="1.6"><path d="M50 66Q60 77 88 71" marker-end="url(#ag)"/><path d="M50 81Q60 92 88 86" marker-end="url(#ag)"/><path d="M50 96Q60 107 88 101" marker-end="url(#ag)"/></g>
+<text x="70" y="12" text-anchor="middle" fill="#d81b1b">thumb = <tspan font-style="italic">I</tspan></text>
+<text x="100" y="80" fill="#147a58">fingers = direction of</text><text x="100" y="95" fill="#147a58">the magnetic field <tspan font-style="italic">B</tspan></text>
+</svg></div>
+
+<h3>A coil – the fields add up</h3>
+<p>When we put several wires next to each other (with current in the same direction), their magnetic fields <b>add up</b>. When we wind a wire into a <b>coil</b>, we get a big, strong magnetic field.</p>
+<div class="fig"><svg viewBox="0 0 320 180" width="320">
+<g fill="none" stroke="#147a58" stroke-width="1.1">
+<g><circle cx="60" cy="40" r="9"/><circle cx="60" cy="40" r="15"/><path d="M75 43V38" marker-end="url(#ag)"/><circle cx="60" cy="73" r="9"/><circle cx="60" cy="73" r="15"/><path d="M75 76V71" marker-end="url(#ag)"/><circle cx="60" cy="106" r="9"/><circle cx="60" cy="106" r="15"/><path d="M75 109V104" marker-end="url(#ag)"/></g>
+<ellipse cx="220" cy="73" rx="14" ry="50"/><ellipse cx="220" cy="73" rx="25" ry="58"/><ellipse cx="220" cy="73" rx="36" ry="66"/>
+<path d="M234 76V70" marker-end="url(#ag)"/><path d="M245 76V70" marker-end="url(#ag)"/><path d="M256 76V70" marker-end="url(#ag)"/><path d="M206 70V76" marker-end="url(#ag)"/><path d="M195 70V76" marker-end="url(#ag)"/><path d="M184 70V76" marker-end="url(#ag)"/></g>
+<g fill="#fff" stroke="#111"><circle cx="60" cy="40" r="4.5"/><circle cx="60" cy="73" r="4.5"/><circle cx="60" cy="106" r="4.5"/><circle cx="220" cy="40" r="4.5"/><circle cx="220" cy="73" r="4.5"/><circle cx="220" cy="106" r="4.5"/></g>
+<g fill="#d81b1b"><circle cx="60" cy="40" r="1.8"/><circle cx="60" cy="73" r="1.8"/><circle cx="60" cy="106" r="1.8"/><circle cx="220" cy="40" r="1.8"/><circle cx="220" cy="73" r="1.8"/><circle cx="220" cy="106" r="1.8"/></g>
+<text x="130" y="80" text-anchor="middle" style="font-size:28px">⇒</text>
+<g text-anchor="middle"><text x="60" y="160">3 wires one under another,</text><text x="60" y="174">each has its own field</text><text x="220" y="160">the added-up field –</text><text x="220" y="174">it goes around all the wires</text></g>
+</svg></div>
+
+<h3>Electromagnet</h3>
+<p>The magnetic field of a coil looks <b>the same as the field of a bar magnet</b> – we get an <b>electromagnet</b>. The advantage: we can switch it off (switch off the current) and swap its poles (reverse the direction of the current).</p>
+<div class="fig"><svg viewBox="0 0 380 145" width="380">
+<g fill="none" stroke="#147a58" stroke-width="1.2">
+<path d="M135 50C155 0 45 0 65 50M135 52C165 24 35 24 65 52M135 68C155 118 45 118 65 68M135 66C165 94 35 94 65 66"/>
+<path d="M305 50C325 0 215 0 235 50M305 52C335 24 205 24 235 52M305 68C325 118 215 118 235 68M305 66C335 94 205 94 235 66"/>
+<g><path d="M104 12.5H96" marker-end="url(#ag)"/><path d="M104 31H96" marker-end="url(#ag)"/><path d="M104 87H96" marker-end="url(#ag)"/><path d="M104 105.5H96" marker-end="url(#ag)"/><path d="M274 12.5H266" marker-end="url(#ag)"/><path d="M274 31H266" marker-end="url(#ag)"/><path d="M274 87H266" marker-end="url(#ag)"/><path d="M274 105.5H266" marker-end="url(#ag)"/></g></g>
+<rect x="65" y="49" width="35" height="20" fill="#7b93e0"/><rect x="100" y="49" width="35" height="20" fill="#d96666"/><rect x="65" y="49" width="70" height="20" fill="none" stroke="#111"/>
+<g text-anchor="middle" fill="#fff" font-weight="bold"><text x="82" y="63">S</text><text x="117" y="63">N</text></g>
+<path d="M235 49H305M235 69H305" stroke="#111" stroke-width="1.2"/>
+<g fill="none" stroke="#c96a00" stroke-width="1.3"><path d="M242 49q5 10 0 20M250 49q5 10 0 20M258 49q5 10 0 20M266 49q5 10 0 20M274 49q5 10 0 20M282 49q5 10 0 20M290 49q5 10 0 20M298 49q5 10 0 20M242 69V88M298 69V88"/></g>
+<path d="M235 59H305" stroke="#147a58" stroke-width="1.2"/><path d="M262 59H274" stroke="#147a58" marker-end="url(#ag)"/>
+<g text-anchor="middle" font-weight="bold"><text x="225" y="63" fill="#1f49c0">S</text><text x="315" y="63" fill="#c62828">N</text></g>
+<g text-anchor="middle" fill="#c96a00"><text x="242" y="99">−</text><text x="298" y="99">+</text></g>
+<g text-anchor="middle"><text x="100" y="138">bar magnet</text><text x="270" y="138">coil with current = electromagnet</text></g>
+</svg></div>
+<p>Field lines come out of <b style="color:#c62828">N</b> and go into <b style="color:#1f49c0">S</b>; inside the coil they run from S to N.</p>
+
+<h2>7&nbsp;&nbsp;Electric motor (brushed DC)</h2>
+<div class="fig"><svg viewBox="0 0 360 294" width="400">
+<g stroke="#77b39c" fill="none"><path d="M75 33H284" marker-end="url(#ag)"/><path d="M75 58H284" marker-end="url(#ag)"/><path d="M75 108H284" marker-end="url(#ag)"/><path d="M75 133H284" marker-end="url(#ag)"/></g>
+<rect x="25" y="20" width="44" height="126" fill="#d96666"/><rect x="291" y="20" width="44" height="126" fill="#7b93e0"/>
+<g text-anchor="middle" fill="#fff" font-weight="bold"><text x="47" y="88" style="font-size:18px">N</text><text x="313" y="88" style="font-size:18px">S</text></g>
+<path d="M180 2V176" stroke="#444" stroke-dasharray="4 3"/>
+<path d="M110 72V40H250V125H110V95" fill="none" stroke="#c96a00" stroke-width="3"/>
+<path d="M110 72C160 105 130 150 174 181M110 95L186 181" fill="none" stroke="#c96a00" stroke-width="1.3"/>
+<g fill="#fff" stroke="#111" stroke-width="1.2"><circle cx="110" cy="58" r="7"/><circle cx="250" cy="58" r="7"/></g>
+<path d="M105 53L115 63M115 53L105 63" stroke="#111" stroke-width="1.2"/><circle cx="250" cy="58" r="2.3"/>
+<path d="M98 112V56" stroke="#d81b1b" stroke-width="1.5" marker-end="url(#ar)"/><path d="M262 56V112" stroke="#d81b1b" stroke-width="1.5" marker-end="url(#ar)"/>
+<g fill="#d81b1b" font-style="italic"><text x="86" y="88">I</text><text x="269" y="88">I</text></g>
+<g font-size="11"><text x="120" y="70"><tspan font-style="italic">F</tspan> away</text><text x="120" y="83">from us</text><text x="240" y="70" text-anchor="end"><tspan font-style="italic">F</tspan> towards</text><text x="240" y="83" text-anchor="end">us</text></g>
+<path d="M162 12Q180 0 198 10" fill="none" stroke="#111" stroke-width="1.3" marker-end="url(#ak)"/><text x="206" y="13">rotation</text>
+<text x="186" y="31" fill="#c96a00">coil (rotor)</text>
+<path d="M175 180A24 24 0 0 0 180 226C164 222 164 195 179 193ZM185 180A24 24 0 0 1 180 226C196 222 196 195 181 193Z" fill="#ffca05" stroke="#111" stroke-width="1.2"/>
+<g fill="#aaa" stroke="#444"><rect x="128" y="194" width="28" height="17"/><rect x="204" y="194" width="28" height="17"/></g>
+<path d="M128 203H92V268H142" fill="none" stroke="#d81b1b" stroke-width="1.5"/><path d="M232 203H268V268H150" fill="none" stroke="#111" stroke-width="1.5"/>
+<path d="M142 256V280" stroke="#111" stroke-width="1.3"/><path d="M150 261V275" stroke="#111" stroke-width="4"/>
+<g text-anchor="middle"><text x="47" y="162">permanent</text><text x="47" y="176">magnet</text><text x="313" y="162">permanent</text><text x="313" y="176">magnet</text>
+<text x="134" y="189">brush +</text><text x="226" y="189">brush −</text><text x="180" y="242">commutator</text><text x="180" y="255">(split ring)</text><text x="146" y="290">battery</text></g>
+</svg></div>
+<p><b>How it works:</b></p>
+<ol>
+<li>Current flows through the <b>brushes</b> and the <b>commutator</b> into the coil ⇒ the coil is an <b>electromagnet</b>.</li>
+<li>The poles of the coil are attracted to / repelled by the poles of the permanent magnets ⇒ the coil <b>turns</b>.</li>
+<li>After half a turn, the commutator has turned with it and the brushes touch the <b>opposite halves</b> of the ring ⇒ <b>the direction of the current changes</b> in the coil ⇒ <b>the polarity of the coil changes</b>.</li>
+<li>So the coil is always “pulled” further and <b>keeps spinning</b>.</li>
+</ol>
+<p><b>3D animations:</b></p>
+<ul>
+<li><a href="https://www.youtube.com/shorts/AmsOLLR8z4E">How a Brushed DC Motor Works (3D animation, YouTube)</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Brushed_DC_electric_motor">Wikipedia – Brushed DC electric motor (animated pictures)</a></li>
+</ul>
+
+<h2>8&nbsp;&nbsp;Vectors</h2>
+<p>A <b>vector</b> = a quantity that has both a <b>size</b> and a <b>direction</b> (force, velocity, magnetic field …). We draw it as an arrow: length = size, arrowhead = direction. We write <span class="v">a</span> or <span class="v">a</span> = (<i>a</i><sub>x</sub>, <i>a</i><sub>y</sub>).</p>
+
+<h3>Adding vectors</h3>
+<div class="fig"><svg viewBox="0 0 340 135" width="340">
+<g stroke-width="1.3" fill="none">
+<path d="M15 90L90 65" stroke="#1a1ad6" marker-end="url(#ab)"/><path d="M90 65L115 15" stroke="#d81b1b" marker-end="url(#ar)"/><path d="M15 90L115 15" stroke="#7b0a80" stroke-width="1.8" marker-end="url(#ap)"/>
+<path d="M200 40L300 15L275 65" stroke="#999" stroke-dasharray="4 3"/>
+<path d="M175 90L250 65" stroke="#1a1ad6" marker-end="url(#ab)"/><path d="M175 90L200 40" stroke="#d81b1b" marker-end="url(#ar)"/><path d="M175 90L300 15" stroke="#7b0a80" stroke-width="1.8" marker-end="url(#ap)"/></g>
+<g class="v" style="font-style:italic"><text x="52" y="92" fill="#1a1ad6">a<tspan dx="-6" dy="-8" font-size="9">→</tspan><tspan dy="8">&#8202;</tspan></text><text x="108" y="45" fill="#d81b1b">b<tspan dx="-6" dy="-8" font-size="9">→</tspan><tspan dy="8">&#8202;</tspan></text><text x="28" y="44" fill="#7b0a80">a<tspan dx="-6" dy="-8" font-size="9">→</tspan><tspan dy="8">&#8202;</tspan> + b<tspan dx="-6" dy="-8" font-size="9">→</tspan><tspan dy="8">&#8202;</tspan></text><text x="218" y="91" fill="#1a1ad6">a<tspan dx="-6" dy="-8" font-size="9">→</tspan><tspan dy="8">&#8202;</tspan></text><text x="177" y="66" fill="#d81b1b">b<tspan dx="-6" dy="-8" font-size="9">→</tspan><tspan dy="8">&#8202;</tspan></text><text x="212" y="22" fill="#7b0a80">a<tspan dx="-6" dy="-8" font-size="9">→</tspan><tspan dy="8">&#8202;</tspan> + b<tspan dx="-6" dy="-8" font-size="9">→</tspan><tspan dy="8">&#8202;</tspan></text></g>
+<g text-anchor="middle"><text x="70" y="112" font-weight="bold">“tip-to-tail” method</text><text x="70" y="128">end of a<tspan dx="-6" dy="-8" font-size="9">→</tspan><tspan dy="8">&#8202;</tspan> = start of b<tspan dx="-6" dy="-8" font-size="9">→</tspan><tspan dy="8">&#8202;</tspan></text><text x="245" y="112" font-weight="bold">parallelogram method</text><text x="245" y="128">both from a common point</text></g>
+</svg></div>
+<p>With coordinates it is easy – we add the components:</p>
+<div class="eq"><span class="g"><span class="v">a</span> + <span class="v">b</span> = (<i>a</i><sub>x</sub> + <i>b</i><sub>x</sub>, <i>a</i><sub>y</sub> + <i>b</i><sub>y</sub>)</span><span class="g">|<span class="v">a</span>| = √<span class="root"><i>a</i><sub>x</sub>² + <i>a</i><sub>y</sub>²</span></span></div>
+<div class="fig"><svg viewBox="0 0 420 100" width="420">
+<g stroke-width="1.3" fill="none">
+<path d="M10 25H70" stroke="#1a1ad6" marker-end="url(#ab)"/><path d="M70 25H115" stroke="#d81b1b" marker-end="url(#ar)"/><path d="M10 42H115" stroke="#7b0a80" stroke-width="1.8" marker-end="url(#ap)"/>
+<path d="M155 25H245" stroke="#1a1ad6" marker-end="url(#ab)"/><path d="M245 17H200" stroke="#d81b1b" marker-end="url(#ar)"/><path d="M155 42H200" stroke="#7b0a80" stroke-width="1.8" marker-end="url(#ap)"/>
+<path d="M305 50H365" stroke="#1a1ad6" marker-end="url(#ab)"/><path d="M365 50V5" stroke="#d81b1b" marker-end="url(#ar)"/><path d="M305 50L365 5" stroke="#7b0a80" stroke-width="1.8" marker-end="url(#ap)"/><path d="M358 50V43H365" stroke="#444" stroke-width="1"/></g>
+<g style="font-style:italic"><text x="38" y="19" fill="#1a1ad6">a<tspan dx="-6" dy="-8" font-size="9">→</tspan><tspan dy="8">&#8202;</tspan></text><text x="90" y="19" fill="#d81b1b">b<tspan dx="-6" dy="-8" font-size="9">→</tspan><tspan dy="8">&#8202;</tspan></text><text x="176" y="19" fill="#1a1ad6">a<tspan dx="-6" dy="-8" font-size="9">→</tspan><tspan dy="8">&#8202;</tspan></text><text x="220" y="11" fill="#d81b1b">b<tspan dx="-6" dy="-8" font-size="9">→</tspan><tspan dy="8">&#8202;</tspan></text></g>
+<text x="332" y="63" fill="#1a1ad6">3</text><text x="372" y="32" fill="#d81b1b">4</text><text x="326" y="22" fill="#7b0a80">5</text>
+<g text-anchor="middle"><text x="62" y="68">same direction:</text><text x="62" y="82">the sizes add</text><text x="200" y="68">opposite direction:</text><text x="200" y="82">the sizes subtract</text><text x="338" y="80">at right angles: Pythagoras</text><text x="338" y="95">√(3² + 4²) = 5</text></g>
+</svg></div>
+
+<div class="pb"></div>
+<h2 style="margin-top:0">9&nbsp;&nbsp;Homework</h2>
+<p>Your task is to connect an <b>LED</b> and a <b>potentiometer</b>, and use a multimeter to measure the <b>voltage at three positions</b> of the knob (left, middle, right). First write down what you <b>expect</b>, then <b>measure</b>, and <b>compare</b> the results with what you expected.</p>
+<p><b>What the circuit should do.</b> Turning the potentiometer knob should change the brightness of the LED – at one end it is off, at the other it is fully on. With the multimeter (switched to <b>V</b>), measure the voltage that goes from the potentiometer into the LED branch. Design the wiring yourself – the notes about the potentiometer and the voltage divider will help you.</p>
+<p><b>Parts you need:</b></p>
+<ul>
+<li>9&nbsp;V battery with a clip</li>
+<li>10&nbsp;kΩ potentiometer</li>
+<li>LED (2 pieces for the bonus)</li>
+<li>330&nbsp;Ω resistor (2 pieces for the bonus)</li>
+<li>multimeter</li>
+<li>breadboard and jumper wires</li>
+</ul>
+<p><b>Bonus question to think about:</b> how could you make only one LED shine at one end position, and only the other LED at the other end?</p>
+
+</body></html>

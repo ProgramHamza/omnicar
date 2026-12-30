@@ -1,21 +1,26 @@
 # Documents
 
-Lesson notes from lessons 1–10, in Slovak.
+Lesson notes from lessons 1–10, in two languages:
 
-| File | What it is |
-|---|---|
-| `01_02_elektrina_magnetizmus_vektory.pdf` | Lessons 1–2: charge, current, voltage, resistance, Ohm's law, series and parallel, LED, magnetic field, DC motor, vectors, homework |
-| `01_02_elektrina_strucne_poznamky.pdf` | Lessons 1–2: the same topics as short notes with pictures and examples |
-| `03_esp32_micropython_poznamky.pdf` | Lesson 3: ESP32 and MicroPython, notes and homework |
-| `03_riesenie_domacej_ulohy.pdf` | Lesson 3: homework solution (blink an LED once a second) |
-| `04_pwm_cad_poznamky.pdf` | Lesson 4: LED on the ESP32, PWM, basics of CAD |
-| `05_plan_hodiny_motory_cad.pdf` | Lesson 5 plan: revision, DC motors, designing the robot in CAD |
-| `06_navigacia_navrh_sonar.pdf` | Lesson 6: how a robot finds its way, robot design, sonar |
-| `07_motory_enkodery.pdf` | Lesson 7: motors with encoders, reading datasheets and wiring a part |
-| `07_enkoder_a_regulacia_animacia.html` | Lesson 7: interactive animation of an encoder and speed control (open in a browser) |
-| `08_sonar_a_stepper.pdf` | Notes from lesson 8: sonar, stepper motors |
-| `09_sonar_driver_github.pdf` | Lesson 9: the sonar code line by line, L298N driver datasheet, Ohm's law, Git and GitHub, running the radar, installing MicroPython on a new ESP32 with Thonny, homework (sonar, CAD, GitHub) |
-| `10_vektory_mecanum_enkodery.pdf` | Lesson 10: wheel speed from RPM, vectors and coordinates, why mecanum wheels drive in any direction, wheel speed table, drive program without encoders, encoder code, homework: wiring the encoders |
+- [`sk/`](sk/) — the original notes in Slovak
+- [`en/`](en/) — the same notes translated into English
+
+| Lesson | Slovak (`sk/`) | English (`en/`) | What it is |
+|---|---|---|---|
+| 1–2 | `01_02_elektrina_magnetizmus_vektory.pdf` | `01_02_electricity_magnetism_vectors.pdf` | Charge, current, voltage, resistance, Ohm's law, series and parallel, LED, magnetic field, DC motor, vectors, homework |
+| 1–2 | `01_02_elektrina_strucne_poznamky.pdf` | `01_02_electricity_short_notes.pdf` | The same topics as short notes with pictures and examples |
+| 3 | `03_esp32_micropython_poznamky.pdf` | `03_esp32_micropython_notes.pdf` | ESP32 and MicroPython, notes and homework |
+| 3 | `03_riesenie_domacej_ulohy.pdf` | `03_homework_solution.pdf` | Homework solution (blink an LED once a second) |
+| 4 | `04_pwm_cad_poznamky.pdf` | `04_pwm_cad_notes.pdf` | LED on the ESP32, PWM, basics of CAD |
+| 5 | `05_plan_hodiny_motory_cad.pdf` | `05_lesson_plan_motors_cad.pdf` | Revision, DC motors, designing the robot in CAD |
+| 6 | `06_navigacia_navrh_sonar.pdf` | `06_navigation_design_sonar.pdf` | How a robot finds its way, robot design, sonar |
+| 7 | `07_motory_enkodery.pdf` | `07_motors_encoders.pdf` | Motors with encoders, reading datasheets and wiring a part |
+| 7 | `07_enkoder_a_regulacia_animacia.html` | `07_encoder_and_control_animation.html` | Interactive animation of an encoder and speed control (open in a browser) |
+| 8 | `08_sonar_a_stepper.pdf` | `08_sonar_and_stepper.pdf` | Sonar, stepper motors |
+| 9 | `09_sonar_driver_github.pdf` | `09_sonar_driver_github.pdf` | The sonar code line by line, L298N driver, Ohm's law, Git and GitHub, running the radar, installing MicroPython with Thonny, homework |
+| 10 | `10_vektory_mecanum_enkodery.pdf` | `10_vectors_mecanum_encoders.pdf` | Wheel speed from RPM, vectors and coordinates, why mecanum wheels drive in any direction, wheel speed table, drive program without encoders, encoder code, homework: wiring the encoders |
+
+Code listings inside the PDFs are the real files from the repo, so their comments stay in Slovak.
 
 ## Diagrams (`schematics/`)
 
@@ -28,4 +33,11 @@ Lesson notes from lessons 1–10, in Slovak.
 
 ## Rebuilding the PDFs
 
-Edit the HTML in `source/`, then `python docs/build_docs.py` (Windows with Microsoft Edge).
+The HTML sources are in `source/sk/` and `source/en/`. Edit one, then run (Windows with Microsoft Edge):
+
+```
+python docs/build_docs.py            # everything
+python docs/build_docs.py 10 en      # only PDFs whose path contains "10" and "en"
+```
+
+Lessons 1–7 in Slovak exist only as PDFs (no HTML source).
