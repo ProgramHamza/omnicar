@@ -1,10 +1,43 @@
-# OmniCar
+# OmniCar: learn robotics from scratch by building a car
 
-A 3D-printed omnidirectional car with four mecanum wheels, an ESP32 running MicroPython, and a
-phone joystick over WiFi. It was built during a robotics course; the lesson notes (in Slovak) are in `docs/`.
+This repository has what you need to start with robotics and learn the fundamentals: lesson notes, wiring
+diagrams, 3D models to print and working code. It starts with what electric current is and ends with a robot
+you built yourself.
 
-The car drives forward, backward, sideways, diagonally and spins on the spot. Two servos turn
-two ultrasonic sensors (front and rear), and the car brakes by itself before hitting a wall.
+That robot is OmniCar, a 3D-printed car with four mecanum wheels, an ESP32 running MicroPython and a phone
+joystick over WiFi. It drives forward, backward, sideways, diagonally and spins on the spot. Two servos turn two
+ultrasonic sensors (front and rear), and the car brakes by itself before hitting a wall.
+
+The notes come from a real robotics course and are written in Slovak. The READMEs are in English.
+
+## What you will learn
+
+- **Electricity:** voltage, current, resistance, Ohm's law, series and parallel circuits, reading a datasheet
+- **Programming a microcontroller:** MicroPython on the ESP32, pins, PWM
+- **Motors:** DC motors, the L298N driver, encoders, speed control, stepper motors, servos
+- **Sensors:** measuring distance with ultrasound and drawing it as a radar
+- **3D design:** basics of CAD, designing the car body and printing it
+- **Maths you can see working:** vectors, and why mecanum wheels can drive in any direction
+- **Tools:** Thonny, Git and GitHub
+
+## Start here
+
+Go through the lessons in order. You don't need to know anything about electronics beforehand.
+
+| Lesson | Topic | Notes (Slovak) | Try it |
+|---|---|---|---|
+| 1–2 | Electricity, magnetism, vectors | [full notes](docs/01_02_elektrina_magnetizmus_vektory.pdf), [short notes](docs/01_02_elektrina_strucne_poznamky.pdf) | Homework at the end of the full notes |
+| 3 | ESP32 and MicroPython | [notes](docs/03_esp32_micropython_poznamky.pdf) | Blink an LED once a second ([solution](docs/03_riesenie_domacej_ulohy.pdf)) |
+| 4 | PWM and basics of CAD | [notes](docs/04_pwm_cad_poznamky.pdf), [PWM diagram](docs/schematics/pwm.svg) | Change the frequency and brightness of an LED |
+| 5 | DC motors, designing the robot | [lesson plan for the teacher](docs/05_plan_hodiny_motory_cad.pdf) | Sketch your robot from above |
+| 6 | How a robot finds its way, sonar | [notes](docs/06_navigacia_navrh_sonar.pdf) | |
+| 7 | Motors with encoders, wiring a part from its datasheet | [notes](docs/07_motory_enkodery.pdf) | [Encoder animation](docs/07_enkoder_a_regulacia_animacia.html) (download it and open it in a browser) |
+| 8 | Sonar, stepper motors, shapes in CAD | [notes](docs/08_sonar_a_stepper.pdf) | |
+| 9 | Sonar code line by line, L298N driver, Git and GitHub | [notes](docs/09_sonar_driver_github.pdf) | Run the [sonar radar](pc/sonar_radar/) |
+| 10 | Vectors, mecanum wheels, encoder code | [notes](docs/10_vektory_mecanum_enkodery.pdf), [wheel diagram](docs/schematics/mecanum_pohyby_kolies.svg) | Drive the car with [`jazda_bez_enkoderov.py`](esp32/car/jazda_bez_enkoderov.py) |
+
+**After the lessons:** the finished car is a base for your own experiments, such as remote control, navigation or
+SLAM (building a map while driving). Navigation and SLAM are not programmed here yet.
 
 ## Where things are
 
@@ -19,7 +52,7 @@ two ultrasonic sensors (front and rear), and the car brakes by itself before hit
 | [`cad/`](cad/) | 3D models, versions v1 to v4. **Print v4** ([`cad/omnicar_v4/print/`](cad/omnicar_v4/print/)) |
 | [`docs/`](docs/) | Lesson notes as PDF, wiring diagrams as SVG |
 
-## Quick start
+## Build and run the car
 
 **Phone-controlled car**
 1. Wire it as in [`docs/schematics/zapojenie_napajanie.svg`](docs/schematics/zapojenie_napajanie.svg) and the pin table in [`esp32/car/config.py`](esp32/car/config.py).
@@ -33,10 +66,6 @@ two ultrasonic sensors (front and rear), and the car brakes by itself before hit
 2. On the PC: `pip install -r pc/requirements.txt`, close Thonny, run `python pc/sonar_radar/sonar_pc.py`.
 
 **No hardware?** `python pc/car_tools/fake_car.py` and open `http://localhost:8000`.
-
-## Documents (Slovak)
-
-- Lessons 1–10 (electricity, ESP32 and MicroPython, PWM, CAD, motors, sonar, encoders, stepper motors, motor driver, GitHub, vectors and mecanum wheels): `docs/01_…` to `docs/10_…`, listed in [`docs/README.md`](docs/README.md).
 
 ## Hardware
 
